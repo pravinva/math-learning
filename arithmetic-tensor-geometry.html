@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arithmetic Tensor Geometry · Mathematics Learning Hub</title>
+<meta name="description" content="An animated introduction to shared indices, the half-perimeter rule and the two-error bound, starting with the dot product.">
+<style>
+:root {
+  --paper:#faf9f4; --ink:#182339; --muted:#566174; --line:#d8dce1; --blue:#234fc6;
+  --rust:#b94119; --orange:#e95727; --wash:#edf2fc; --white:#fffefa;
+  --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono: "SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:18px/1.72 var(--serif)}
+::selection {background:#cddcff}
+a {color:var(--blue);text-underline-offset:4px}
+button,input,select {font:inherit;accent-color:var(--blue)}
+button,summary {cursor:pointer}
+button, .cta {font:600 14px/1.3 var(--sans);min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);border:1px solid var(--line);border-radius:7px;background:var(--white);padding:9px 15px}
+button:hover,summary:hover {color:var(--blue);border-color:var(--blue)}
+button:disabled {opacity:.45;cursor:default}
+button[aria-pressed=true],.cta,.primary {background:var(--blue);color:white;border-color:var(--blue);text-decoration:none}
+.primary:hover,.cta:hover {color:white;background:#1c3d98}
+:focus-visible {outline:3px solid #d95c31;outline-offset:4px}
+svg {display:block;max-width:100%;height:auto;overflow:visible}
+.icon {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.frame {width:min(1152px,90%);margin:auto}
+header {position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:rgba(250,249,244,.97)}
+header .frame,.tools,.brand,.row,.actions,.labhead,.controls,.summary {display:flex;align-items:center;gap:12px}
+header .frame {height:70px;justify-content:space-between}
+.brand {color:var(--ink);text-decoration:none;letter-spacing:-.035em;font:bold 21px var(--serif);gap:9px}
+.brand svg {width:35px}
+.tools {gap:20px}
+.tools button,.flat {border:0;background:none;padding:6px 3px}
+.tools .icon {color:var(--muted)}
+.tools:before {content:"";height:18px;width:1px;background:var(--line);order:2}
+#motion {order:3}
+#progress {position:absolute;bottom:-1px;left:0;height:2px;background:var(--blue)}
+.hero {display:grid;grid-template-columns:1.13fr 1fr;align-items:center;gap:1%;padding:44px 0 48px}
+.eyebrow,.kicker,.labhead,.micro,.number,.figure-tag {font:600 11px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.eyebrow,.kicker,.labhead {color:var(--blue)}
+.eyebrow,.kicker {display:flex;gap:13px;align-items:center}
+.eyebrow:before,.kicker:after {content:"";width:34px;height:1px;background:currentColor}
+h1,h2,h3,p,figure {margin:0}
+h1 {font:normal clamp(46px,5.95vw,79px)/1.02 var(--serif);letter-spacing:-.057em;margin:24px 0}
+h1 em {color:var(--blue);font-weight:normal}
+.intro {font:normal clamp(19px,1.6vw,23px)/1.5 var(--serif);max-width:490px;color:#3f4b61}
+.actions {gap:22px;margin-top:32px;flex-wrap:wrap}
+.cta {padding:14px 21px;gap:20px}
+.meta {font:14px var(--sans);color:var(--muted)}
+.cover {min-width:0;position:relative}
+.cover svg {width:100%}
+.dots {position:absolute;inset:0;background:radial-gradient(#a5b5d6 .8px,transparent 1px) 0 0/16px 16px;mask-image:radial-gradient(ellipse,#000 25%,transparent 72%);pointer-events:none;z-index:-1}
+.cover figcaption {display:flex;justify-content:center;align-items:center;gap:11px;color:var(--muted);font:13px var(--sans)}
+.figure-tag {color:var(--blue);letter-spacing:.05em}
+.cover button {border-radius:99px;width:32px;min-height:32px;padding:6px}
+.linework {stroke:var(--blue);stroke-linecap:round;stroke-linejoin:round;fill:none}
+.beam {stroke-dasharray:6 22;animation:beam 3s linear infinite}
+@keyframes beam {to {stroke-dashoffset:-56}}
+.pulse {transform-box:fill-box;transform-origin:center;animation:pulse 2.6s ease-out infinite}
+@keyframes pulse {0% {transform:scale(.85);opacity:.7}65%,100% {transform:scale(1.7);opacity:0}}
+.paused *,.paused *::after,.paused *::before {animation-play-state:paused!important;transition:none!important}
+.book {border-top:1px solid var(--line);display:grid;grid-template-columns:247px minmax(0,730px);gap:clamp(40px,8vw,112px);padding:55px 0 100px}
+aside {position:sticky;top:100px;align-self:start;max-height:calc(100vh - 115px);overflow:auto}
+.micro,.number {color:var(--muted)}
+.toc {display:grid;margin:16px 0}
+.toc a {display:flex;align-items:center;padding:11px 12px;border-left:2px solid var(--line);text-decoration:none;gap:15px;color:var(--muted);font:14px/1.4 var(--sans)}
+.toc a:hover,.toc a[aria-current] {color:var(--blue);background:#eaf0fb;border-color:var(--blue)}
+.toc a[aria-current] {font-weight:600}
+.toc .number {font-weight:400;color:inherit;letter-spacing:0}
+article {min-width:0}
+section, #reading {scroll-margin-top:103px}
+section+section,#reading {border-top:1px solid var(--line);margin-top:64px;padding-top:55px}
+h2 {font:normal clamp(34px,3.4vw,48px)/1.13 var(--serif);letter-spacing:-.035em;margin:13px 0 23px;text-wrap:balance}
+h3 {font:600 25px/1.3 var(--serif);letter-spacing:-.022em;margin:33px 0 12px}
+p+p,ol+p,ul+p {margin-top:16px}
+strong {font-weight:700}
+li+li {margin-top:10px}
+sub,sup {font-size:.7em;line-height:0}
+.eq,.math {font-family:"Cambria Math","Times New Roman",serif;font-variant-numeric:tabular-nums}
+.eq {color:#162f74;text-align:center;font-size:1.27em;line-height:1.6;padding:16px 4px;overflow-wrap:anywhere}
+.blue {color:var(--blue)}
+.hot {color:var(--rust)}
+.note,details,.check {margin:24px 0;font-size:.95em}
+.note {padding:6px 0 6px 21px;border-left:2px solid var(--orange)}
+.note .micro {display:block;color:var(--rust);margin-bottom:6px}
+details {border-block:1px solid var(--line);padding:14px 0}
+summary {font:600 15px/1.5 var(--sans)}
+details[open] summary {margin-bottom:14px}
+.lab {border:1px solid #cdd6e6;background:var(--white);margin:29px 0;border-radius:13px;overflow:hidden;font:15px/1.55 var(--sans);box-shadow:0 3px 0 #24356206}
+.labhead {padding:16px 22px;justify-content:space-between;gap:6px;letter-spacing:.065em}
+.labhead span:last-child {font-weight:400;color:var(--muted);letter-spacing:.03em}
+.scene {background:radial-gradient(#bdcae28c .75px,transparent .95px) 0 0/17px 17px,#f5f8ff;padding:22px;position:relative;text-align:center}
+.scene svg {width:100%;max-width:550px;margin:0 auto}
+.controls {padding:16px 22px;flex-wrap:wrap;gap:8px 12px}
+.controls label {flex:1 1 165px;min-width:0;display:flex;align-items:center;gap:12px;font-size:14px}
+.controls input {flex:1;min-width:55px;width:90px;cursor:pointer}
+output {color:var(--blue);font:600 14px var(--mono)}
+.lab figcaption {margin:0 22px;padding:16px 0;border-top:1px solid var(--line);color:#3e4d63}
+.scene+.result {padding:14px 22px}
+.scene .eq {font-size:clamp(18px,3vw,26px);padding:8px 0}
+.lab .micro {font-size:11px;letter-spacing:.06em}
+.check {background:#eef2f9;padding:21px 24px;border-radius:9px}
+.check .micro {color:var(--blue)}
+.check p {margin-top:8px}
+.check .row {flex-wrap:wrap;gap:8px;margin-top:13px}
+.check button {font-weight:500;text-align:left}
+.check [role=status] {font:15px/1.55 var(--sans);margin-top:12px}
+.check [role=status]:empty {margin:0}
+.check .correct {color:#125b49}
+.check .wrong {color:var(--rust)}
+.vrow {display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0;font:italic 22px var(--serif)}
+.cell {display:grid;place-items:center;width:55px;height:43px;border-radius:5px;border:1px solid #becde9;background:var(--white);font:21px var(--serif);transition:.3s}
+.cell.lit,.tile.lit {background:var(--blue);color:white;border-color:var(--blue)}
+.cell.product {background:var(--rust);border-color:var(--rust);color:white}
+.vrow i {width:35px}
+.row {flex-wrap:wrap}
+.matrix {display:inline-grid;grid-template-columns:repeat(var(--cols,2),1fr);gap:4px;padding:3px 8px;border-inline:1.5px solid var(--ink);position:relative;vertical-align:middle;margin:6px}
+.tile {background:#e2eafa;min-width:34px;padding:4px;font:19px var(--serif);color:#536685;border-radius:3px}
+.tile.pick {outline:2px solid var(--orange)}
+.stages {display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;gap:18px;padding:6px 0}
+.stages>div {display:grid;justify-items:center;gap:6px}
+.cards4 {display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}
+.term {background:var(--white);border:1px solid #c2cee3;border-radius:6px;padding:14px 4px;display:grid;gap:7px;font-family:var(--mono);transition:opacity .4s,transform .4s}
+.term.pass {color:var(--blue);border-color:var(--blue)}
+.term.fail {opacity:.4;transform:scale(.93);text-decoration:line-through}
+.rail {display:grid;grid-template-columns:75px 1fr 70px;align-items:center;gap:12px;margin:14px 0;text-align:left;font:14px var(--sans)}
+.track {background:#dce4f3;border-radius:3px;overflow:hidden}
+.bar {height:13px;background:var(--blue);width:0;transition:width .35s;border-radius:3px}
+.rust {background:var(--orange)}
+.num {font:24px/1.35 var(--serif);color:var(--blue);font-variant-numeric:tabular-nums}
+.theorem {padding:24px 26px;background:#eaf0fb;border-top:3px solid var(--blue);margin:24px 0}
+.theorem h3 {margin:0 0 12px}
+.theorem ul {padding-left:21px}
+.definition {font:15px/1.6 var(--sans);color:var(--muted)}
+dialog {background:var(--paper);color:var(--ink);width:min(92%,510px);max-height:85dvh;border:none;padding:0 25px 20px;border-radius:14px;box-shadow:0 20px 100px #111a3240}
+dialog::backdrop {background:#12234866}
+.summary {position:sticky;top:0;justify-content:space-between;background:var(--paper);padding:20px 0;border-bottom:1px solid var(--line)}
+.summary h3 {margin:0}
+dt {font-weight:bold;color:var(--blue);margin-top:14px}
+dd {margin:3px 0 0}
+footer {margin-top:38px;border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;font:15px var(--sans)}
+@media(max-width:960px){
+  .book {display:block;max-width:730px;margin:auto}
+  aside {display:none}
+  .actions {gap:14px}
+  .hero {grid-template-columns:1.25fr 1fr}
+  .tools {gap:12px}
+}
+@media(max-width:740px){
+  header .frame {height:58px}
+  .brand {font-size:18px;gap:6px}
+  .brand svg {width:28px}
+  .tools {gap:13px}
+  .tools button {font-size:13px}
+  .tools button .icon {display:none}
+  .tools:before,#motion span {display:none}
+  #motion .icon {display:block}
+  .hero {display:block;padding:40px 0 26px}
+  h1 {font-size:clamp(39px,10.9vw,66px);margin:18px 0}
+  .actions {margin:22px 0 10px}
+  .cover {max-width:410px;margin:auto}
+  .book {padding:34px 0 65px}
+  section,#reading {scroll-margin-top:78px}
+  .scene {padding:18px 12px}
+  .labhead,.controls,.scene+.result {padding:14px}
+  .lab figcaption {margin:0 14px}
+  .check,.theorem {padding:18px}
+  .cards4 {grid-template-columns:1fr 1fr}
+  .vrow {gap:8px}
+  .cell {width:45px}
+  .meta {font-size:13px}
+  .rail {grid-template-columns:60px 1fr 60px;gap:8px;font-size:13px}
+  .eq {font-size:1.12em}
+  .labhead {font-size:10px}
+  .controls label {flex-basis:100%}
+}
+@media(max-width:435px) {
+  .brand .long {display:none}
+  .tools {gap:8px}
+  .cta {gap:9px;padding:12px}
+  .meta {font-size:12px}
+}
+@media print {
+  header,.hero .actions,aside,button,.controls,dialog {display:none!important}
+  .frame {width:100%}
+  body {font-size:12pt}
+  .hero,.book {display:block;padding:0}
+  .cover {max-width:350px;margin:auto}
+  section {break-before:page}
+  .lab,.check,.theorem,.note {break-inside:avoid}
+  details:not([open])>* {display:block}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3" stroke-width="2.2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" fill="currentColor"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+  </defs>
+</svg>
+<header>
+  <div class="frame">
+    <a class="brand" href="index.html" aria-label="Mathematics Learning Hub">
+      <svg viewBox="0 0 38 38" aria-hidden="true"><g class="linework" stroke-width="1.6"><path d="M16 3 1 30H31Z"/><path d="M22 8 7 35H37Z" fill="#234fc622"/><path d="M16 3 22 8M1 30l6 5M31 30l6 5"/></g><circle cx="16" cy="3" r="2.8" fill="#e95727"/></svg>
+      <span>Math<span class="long">ematics</span> Learning<span class="long"> Hub</span></span>
+    </a>
+    <nav class="tools" aria-label="Lesson tools">
+      <button data-open="chapters"><svg class="icon"><use href="#list"/></svg>Chapters</button>
+      <button data-open="glossary"><svg class="icon"><use href="#book"/></svg>Glossary</button>
+      <button id="motion"><svg class="icon"><use href="#pause"/></svg><span>Pause motion</span></button>
+    </nav>
+  </div>
+  <div id="progress"></div>
+</header>
+<main class="frame">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">A visual introduction</div>
+      <h1>Arithmetic<br>Tensor <em>Geometry</em></h1>
+      <p class="intro">What does it cost to share a single bit among three points? Follow a familiar dot product into a problem where triangles meet number theory.</p>
+      <div class="actions">
+        <a class="cta" href="#index">Start the lesson <svg class="icon"><use href="#down"/></svg></a>
+        <span class="meta">10 chapters &nbsp;·&nbsp; Undergraduate level</span>
+      </div>
+    </div>
+    <figure class="cover">
+      <div class="dots"></div>
+      <svg viewBox="0 0 520 410" role="img" aria-label="Three vertices of a unit equilateral triangle show the same bit, alternating together between zero and one.">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0v6" stroke="#234fc6" stroke-opacity=".16" stroke-width="1.6"/></pattern>
+          <linearGradient id="face" x2="0.9" y2="1"><stop stop-color="#f3f7ff"/><stop offset="1" stop-color="#aec7ff"/></linearGradient>
+          <path id="tri" d="M230 69 70 346.13H390Z"/>
+          <g id="node"><circle class="pulse" r="21" fill="none" stroke="#e95727"/><circle r="20" fill="#faf9f4" stroke="#e95727" stroke-width="1.5"/><circle r="16.7" fill="#df4b1f"/></g>
+        </defs>
+        <g class="linework" stroke-opacity=".34" stroke-width=".85">
+          <circle cx="260" cy="207" r="190" stroke-dasharray="4 5"/>
+          <path d="M230 19v362M20 346.13H498M70 306v75M390 306v75M46 387 250 34M415 389 210 34"/>
+          <path d="M14 204Q139 6 403 63M480 371Q489 96 204 44" stroke-dasharray="3 6"/>
+          <path d="M31 194h10m-5-5v10m404-92h10m-5-5v10M131 60h10m-5-5v10M473 262h10m-5-5v10" stroke-width="1.4"/>
+        </g>
+        <g class="linework" stroke-width="1.1">
+          <use href="#tri" transform="translate(60 -36)" fill="#cedcff" fill-opacity=".4"/>
+          <g id="sheets" opacity=".52"></g>
+          <path d="M230 69l60-36M390 346.13l60-36" stroke-width="1.5"/>
+          <use href="#tri" fill="url(#face)" stroke-width="2.3"/>
+          <use href="#tri" fill="url(#hatch)"/>
+          <path d="M70 346.13 230 253.75 390 346.13M230 253.75V69" stroke-dasharray="4 6"/>
+          <path class="beam" d="M230 254 70 346.13M230 254 390 346.13M230 254V69" stroke-width="2.2"/>
+          <circle cx="230" cy="253.75" r="92.38" opacity=".6"/>
+          <circle cx="230" cy="253.75" r="40" fill="#faf9f4" stroke-width="1.4"/>
+        </g>
+        <g font-family="Georgia,serif" font-style="italic" text-anchor="middle" fill="#173eaf">
+          <text x="228" y="265" font-size="44">j</text>
+          <g font-size="22"><text x="196" y="58">C</text><text x="36" y="353">A</text><text x="425" y="357">B</text></g>
+          <g font-size="18"><text x="128" y="202">1</text><text x="392" y="201">1</text><text x="230" y="375">1</text></g>
+        </g>
+        <use href="#node" x="230" y="69"/><use href="#node" x="70" y="346.13"/><use href="#node" x="390" y="346.13"/>
+        <g font-family="monospace" font-size="20" fill="white" text-anchor="middle" font-weight="bold">
+          <text class="bit" x="230" y="76">0</text><text class="bit" x="70" y="353">0</text><text class="bit" x="390" y="353">0</text>
+        </g>
+      </svg>
+      <figcaption><span class="figure-tag">Fig. 01</span> One bit, three matching labels
+        <button id="flip" aria-label="Flip the shared bit" title="Flip the shared bit">↻</button>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="book">
+    <aside>
+      <div class="micro">In this lesson</div>
+      <nav class="toc" aria-label="Chapters"></nav>
+    </aside>
+    <article>
+      <section id="index" data-title="The shared index">
+        <h2>What does a dot product know?</h2>
+        <p>At a fruit shop you have two lists. The price list says <strong>$2 per apple and $3 per pear</strong>. Your shopping list says <strong>4 apples and 5 pears</strong>. What was the bill?</p>
+        <div class="eq"><span class="blue">2 × 4</span> + <span class="hot">3 × 5</span> = 8 + 15 = $23.</div>
+        <p>You just took a <strong>dot product</strong>. But notice the information that wasn’t written down in the arithmetic. Both lists had to use the same order. If only the quantities arrived in reverse order, the very same numbers would give you $22.</p>
+        <figure class="lab">
+          <div class="labhead">Match the lists <span>01 / Dot product</span></div>
+          <div class="scene" id="fruit">
+            <div class="vrow"><i></i><span class="micro" style="width:55px">j = 0</span><span class="micro" style="width:55px">j = 1</span></div>
+            <div class="vrow"><i>x</i><span class="cell">2</span><span class="cell">3</span></div>
+            <div class="vrow"><i>y</i><span class="cell">4</span><span class="cell">5</span></div>
+            <div class="vrow"><i>xy</i><span class="cell">8</span><span class="cell">15</span></div>
+            <div class="eq" id="bill"></div>
+          </div>
+          <div class="controls">
+            <button class="primary" id="scan">Play matching</button>
+            <button id="nextFruit">Next step →</button>
+            <button id="swap" aria-pressed="false">Swap quantities</button>
+          </div>
+          <figcaption id="billText" aria-live="polite"></figcaption>
+        </figure>
+        <p>Let <i>j</i> be a slot number, called an <strong>index</strong>. We’ll number slots from zero: 0 for apples, 1 for pears. Read <i>x</i><sub>j</sub> as “the number in slot <i>j</i> of list <i>x</i>.” Then we can compress our entire rule into one line:</p>
+        <div class="eq">∑<sub>j = 0,1</sub> x<sub>j</sub> y<sub>j</sub> = x<sub>0</sub> y<sub>0</sub> + x<sub>1</sub> y<sub>1</sub>.</div>
+        <p>The big ∑ says to add the terms. The small, repeated <i>j</i> does the interesting work: it makes the two choices agree. Give the second list an independent index <i>k</i> and sum over both, and you get all four pairings, including apples priced as pears. That sum is (2 + 3)(4 + 5) = 45.</p>
+        <h3>Invite a third list</h3>
+        <p>Now a discount applies. Let <i>z</i> = (1, ½): apples are full price, pears half price. Multiply each line of the bill by the matching discount factor.</p>
+        <div class="eq">∑<sub>j</sub> x<sub>j</sub> y<sub>j</sub> z<sub>j</sub> = 2 · 4 · 1 + 3 · 5 · ½ = 15.50.</div>
+        <p>There are eight ways to pick one slot from each of three lists. We used only two: 000 and 111. One choice now coordinates three places. <strong>Could we build that three-way agreement using only pairwise agreements?</strong> That question will take us all the way to the triangle.</p>
+        <div class="note"><span class="micro">How to read this lesson</span>Arithmetic and basic algebra are enough to start. We’ll rebuild the matrix ideas as we need them. Chapters 1–5 give a proof for an exact case; 6–10 explain what the December 2026 preprint adds. Open the optional detours for more detail, or use the glossary at any point.</div>
+        <div class="check" data-quiz="0"></div>
+      </section>
+      <section id="tensor" data-title="From lists to tensors">
+        <h2>Keep the rule, lose the fruit.</h2>
+        <p>Prices change. The matching rule stays put. To study the rule itself, make a little table with a row for each price slot and a column for each quantity slot. Put 1 where a pairing counts and 0 where it doesn’t.</p>
+        <div class="eq">D = <span class="matrix"><span>1</span><span>0</span><span>0</span><span>1</span></span></div>
+        <p>That’s the identity matrix. If you multiply every entry <i>D</i><sub>ij</sub> by <i>x</i><sub>i</sub><i>y</i><sub>j</sub> and add, the two off-diagonal terms vanish. The table is a reusable recipe for the dot product.</p>
+        <p>Add the discount list. We now need a row, a column and a <em>layer</em>. Our recipe becomes a 2 × 2 × 2 array. Each entry answers one question: do all three slot numbers agree?</p>
+        <figure class="lab">
+          <div class="labhead">Inspect an entry <span>02 / Tensor slices</span></div>
+          <div class="scene">
+            <div class="stages">
+              <svg viewBox="0 0 220 190" style="max-width:224px;margin:0" id="cube" role="img" aria-label="Eight corners indexed by three bits, with only 000 and 111 nonzero."></svg>
+              <div id="slices"></div>
+            </div>
+            <div class="eq" id="entry"></div>
+          </div>
+          <div class="controls" id="bits">
+            <button aria-label="Toggle price index i">i = 0</button><button aria-label="Toggle quantity index j">j = 0</button><button aria-label="Toggle discount index k">k = 0</button>
+            <button class="primary" id="walk">Visit all eight</button>
+          </div>
+          <figcaption id="tensorText"></figcaption>
+        </figure>
+        <p>In this lesson a <strong>tensor</strong> is a set of coefficients like these, written in chosen coordinates. One axis belongs to each input. A vector has one axis, a matrix has two, and our discount rule has three. The cube is just a way to display eight numbers; we haven’t placed the inputs on the geometric triangle yet.</p>
+        <h3>Reading the ⊗ sign</h3>
+        <p>Suppose <i>u</i> = (2, 3) and <i>v</i> = (4, 5). Instead of summing, keep every product. This is the <strong>tensor product</strong> of two vectors, also called their outer product:</p>
+        <div class="eq">u ⊗ v = <span class="matrix"><span>8</span><span>10</span><span>12</span><span>15</span></span>.</div>
+        <p>Now take the two “one-hot” vectors <i>e</i><sub>0</sub> = (1, 0) and <i>e</i><sub>1</sub> = (0, 1). Multiplying three copies of <i>e</i><sub>0</sub> this way puts a single 1 at 000. Three copies of <i>e</i><sub>1</sub> put it at 111. Add those two arrays, entry by entry, and we have the whole rule:</p>
+        <div class="eq">D<sub>ABC</sub>(2) = e<sub>0</sub> ⊗ e<sub>0</sub> ⊗ e<sub>0</sub> + e<sub>1</sub> ⊗ e<sub>1</sub> ⊗ e<sub>1</sub>.</div>
+        <p>Read that as “one label with two possible values, shared by A, B and C.” The letters name the readers; the 2 counts choices, not readers. This special tensor is called a <strong>diagonal</strong>.</p>
+        <details><summary>Isn’t a tensor more than an array?</summary><p>Yes. An array is its description in a choice of bases, just as (3, 4) describes a vector once you pick axes and units. The object lives in a tensor product of vector spaces. You can also pair it with one input from each dual space to get a number. In coordinates that means multiplying each entry by the corresponding inputs and summing. Holding all but one input fixed gives a linear function of the remaining input. That’s what <em>multilinear</em> means.</p></details>
+        <div class="check" data-quiz="1"></div>
+      </section>
+      <section id="wires" data-title="Building with wires">
+        <h2>Can two agreements make three?</h2>
+        <p>Call a label shared by just two points a <strong>wire</strong>. Give A and B a bit <i>i</i>. Give B and C a separate bit <i>k</i>. The middle point B sees both. A and C each see only one.</p>
+        <p>Independent choices combine by tensor product. Expand the two sums and collect everything at the same point. We now have four terms, one for each pair (<i>i</i>, <i>k</i>):</p>
+        <div class="eq">∑<sub>i,k</sub> e<sub>i</sub> ⊗ (e<sub>i</sub> ⊗ e<sub>k</sub>) ⊗ e<sub>k</sub>.</div>
+        <p>The parentheses are B’s workspace. Can B alone remove precisely the two terms we don’t want? Try a filter that keeps a pair only if its entries match.</p>
+        <figure class="lab">
+          <div class="labhead">A local operation <span>03 / Two wires</span></div>
+          <div class="scene">
+            <svg viewBox="0 0 460 94" role="img" aria-label="Two independent wires meet at B">
+              <g class="linework" stroke-width="2"><path d="M50 49H410"/><path class="beam" d="M50 43H199M410 43H261"/></g>
+              <g fill="#234fc6"><circle cx="40" cy="49" r="22"/><circle cx="420" cy="49" r="22"/><rect id="filterBox" x="190" y="24" width="80" height="50" rx="9"/></g>
+              <g text-anchor="middle" font-family="Georgia" font-size="20"><g fill="white"><text x="40" y="56">A</text><text x="230" y="56" id="middle">B</text><text x="420" y="56">C</text></g><g fill="#234fc6" font-style="italic"><text x="124" y="28">i</text><text x="336" y="28">k</text></g></g>
+            </svg>
+            <div class="micro">A &nbsp;·&nbsp; B &nbsp;·&nbsp; C</div>
+            <div id="terms" class="cards4"></div>
+            <div class="eq" id="wireResult"></div>
+          </div>
+          <div class="controls"><button id="filter" class="primary">Apply B’s filter</button><button id="unfilter">Reset</button></div>
+          <figcaption id="wireText" aria-live="polite"></figcaption>
+        </figure>
+        <p>Why is this allowed? A <strong>linear map</strong> is determined by what it does to basis vectors. B has four such vectors, one per pair. Send 00 to <i>e</i><sub>0</sub>, 11 to <i>e</i><sub>1</sub>, and the other two to the zero vector. Extend by addition and scaling. A and C do nothing. Applying separate linear maps like this is called a <strong>restriction</strong>.</p>
+        <div class="note"><span class="micro">A limit of the wire analogy</span>This is algebra, not a protocol for sending messages. The filter deletes whole terms in a sum. B does not have to tell A and C which terms disappeared. Nor can B inspect an index that never reaches B.</div>
+        <h3>Why measure labels in bits?</h3>
+        <p>A bit offers two possibilities. Two independent bits offer four, three offer eight, and <i>n</i> offer 2<sup>n</sup>. To recover the number of bits from a count <i>d</i>, ask “2 to what power gives <i>d</i>?” That’s the base-two logarithm.</p>
+        <div class="eq">log₂(4 × 8) = log₂ 4 + log₂ 8 = 2 + 3 = 5.</div>
+        <p>Products of independent labels multiply the number of choices. The logarithm makes their costs <em>add</em>. A three-way choice has log₂ 3 ≈ 1.585 bits by this measure. No one is cutting a physical bit into pieces. For a long string of <i>n</i> such choices, the rounding cost of encoding 3<sup>n</sup> possibilities in whole bits is less than one bit for the entire string.</p>
+        <p>Write <i>Y</i><sup>⊗n</sup> for <i>n</i> independent copies of a tensor, grouped by reader. For example, two copies of our shared bit give each reader the same two-bit string. Relabel 00, 01, 10, 11 as 0, 1, 2, 3. We’ve made <i>D</i><sub>ABC</sub>(4).</p>
+        <div class="check" data-quiz="2"></div>
+      </section>
+      <section id="geometry" data-title="Half a perimeter">
+        <h2>Give the inputs an address.</h2>
+        <p>Put A and B a unit apart on a sheet of paper. Charge one unit for a bit shared between them. Double their distance and the price doubles. An eight-way wire between points two units apart therefore costs 2 × 3 = 6 bit-lengths.</p>
+        <p>What should we charge for a label with <em>three</em> readers? Try stretching a rubber band around them. The region it encloses is the <strong>convex hull</strong>: the smallest filled convex shape containing the points. Convex just means that the segment joining any two of its points stays inside.</p>
+        <p>Take <strong>half</strong> the length of the band. Why half? With just two points the band goes out and back. Dividing by two recovers the ordinary wire length. With one point it shrinks to zero.</p>
+        <figure class="lab">
+          <div class="labhead">Move the third reader <span>04 / Convex hull</span></div>
+          <div class="scene">
+            <svg id="hull" viewBox="0 0 480 300" role="img" aria-label="Adjustable triangle with fixed unit base. Move C by dragging or using the sliders below.">
+              <g class="linework" opacity=".34" stroke-dasharray="4 5"><path d="M12 253H468M240 10V277"/></g>
+              <path id="polygon" class="linework" style="fill:#234fc618" stroke-width="2.5"/>
+              <path id="heightLine" class="linework" stroke-dasharray="4 5"/>
+              <g fill="#234fc6"><circle cx="130" cy="253" r="7"/><circle cx="350" cy="253" r="7"/></g>
+              <g text-anchor="middle" font-size="18" fill="#193b95" font-family="Georgia">
+                <text x="130" y="281">A</text><text x="350" y="281">B</text><text x="240" y="281">1</text>
+                <text id="sideAC"></text><text id="sideBC"></text>
+              </g>
+              <g id="handle" style="cursor:grab;touch-action:none"><circle r="22" fill="#e9572722"/><circle r="15" fill="#d34518"/><text y="6" text-anchor="middle" fill="white" font-family="Georgia" font-size="18">C</text></g>
+            </svg>
+            <div class="eq" id="price"></div>
+            <div class="micro" id="extra"></div>
+          </div>
+          <div class="controls">
+            <label>Across <input id="cx" type="range" min="-.4" max="1.4" step=".01" value=".5"></label>
+            <label>Height <input id="cy" type="range" min="0" max="1" step=".001" value=".866"></label>
+            <label>Choices <input id="dimension" type="range" min="2" max="16" value="2"><output for="dimension">2</output></label>
+          </div>
+          <div class="controls" style="padding-top:0">
+            <button id="equilateral">Equilateral</button><button id="flat">On the segment</button><button id="outside">Beyond B</button><button class="primary" id="lift">Animate lift</button>
+          </div>
+          <figcaption id="hullText"></figcaption>
+        </figure>
+        <p>Start with C halfway along AB. The rubber band doesn’t have to stretch at all. Now lift C. One of the band’s two trips from A to B has to take a detour. The extra charge per bit is exactly</p>
+        <div class="eq">½ (AC + CB − AB).</div>
+        <p>The triangle inequality says this is never negative. At the equilateral position every side is 1, so the extra charge is ½. The total is <strong>1½ per bit</strong>. Add a fourth reader inside this triangle and the band won’t move. The price records the outer shape, not the headcount.</p>
+        <h3>The general rule</h3>
+        <p>Let <i>I</i> be the set of readers of a particular label. Write Δ(<i>I</i>) for their half-perimeter. For a product <i>Y</i> of independent shared labels, add their individual prices:</p>
+        <div class="eq">w(Y) = ∑<sub>labels</sub> Δ(I) · log₂ d.</div>
+        <p>For example, a four-way label shared across the whole unit triangle costs 1½ × 2 = 3. An independent binary wire on AB costs another 1. The total is 4. If those two labels were secretly the same bit, adding them as independent resources would be a mistake.</p>
+        <details><summary>A geometric detour: why this particular shape measurement?</summary>
+          <p>Shine light straight down onto a line. Measure the width of the shadow of the hull. Rotate the line through a half-turn and add up these widths, weighting by the tiny angle swept in radians. The result is the perimeter. This is the planar Cauchy projection formula.</p>
+          <figure class="lab">
+            <div class="scene">
+              <svg id="shadow" viewBox="0 0 400 278" role="img" aria-label="Rotating a triangle changes the width of its shadow on a horizontal line."></svg>
+              <div id="widthRead" class="eq"></div>
+            </div>
+            <div class="controls"><label>Rotation <input type="range" id="theta" min="0" max="180" value="0"><output for="theta">0°</output></label><button id="turn">Rotate</button></div>
+          </figure>
+          <p>For a polygon, walk around the boundary. Its projection covers the shadow twice, once out and once back. An edge of length <i>s</i> contributes <i>s</i>|cos θ| to this projected walk when its angle with the line is θ. Over any half-turn, the integral of |cos θ| is 2. So twice the integrated width is twice the sum of edge lengths. Divide by two.</p>
+          <p>Consequently half-perimeter is π/2 times the average width. That offers a geometric intuition for measuring spread in all directions. It does <em>not</em> prove that this price survives the algebraic operations below.</p>
+        </details>
+        <p>We have defined a pleasing number. Why should an algebraic construction have to respect it? That is the real mathematical question. Let’s prove an example.</p>
+        <div class="check" data-quiz="3"></div>
+      </section>
+      <section id="cuts" data-title="A proof by cutting">
+        <h2>Fold a cube into a matrix.</h2>
+        <p>Suppose a single product of pairwise wires on the unit triangle can be turned by local maps into <i>n</i> perfectly shared bits. We’ll prove its total cost is at least 3<i>n</i>/2. We need just one fact about matrices.</p>
+        <h3>Rank counts independent directions</h3>
+        <p>The rows (1, 2) and (2, 4) point in the same direction. The second is redundant: their matrix has <strong>rank</strong> one. The rows (1, 0) and (0, 1) point in independent directions, giving rank two. In general rank counts the maximum number of linearly independent rows. Counting columns gives the same answer.</p>
+        <p>Take a <strong>cut</strong>: put A on one side and B and C on the other. Use A’s index as a row number and the pair BC as a column number. This rearrangement is a <strong>flattening</strong>. For one shared bit, the only 1s are at 0 | 00 and 1 | 11.</p>
+        <div class="eq">
+          <span class="matrix" style="--cols:4"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span></span>
+        </div>
+        <p>Its rows are independent. For <i>n</i> shared bits the same pattern has one row per string, each 1 in its own column. Rank = 2<sup>n</sup>.</p>
+        <p>Why is that useful? A local map at A takes linear combinations of rows. Maps at B and C together act on the columns. Neither can increase rank: if the old rows were built from two rows, their images are built from the images of those same two rows. So the starting wires must supply rank at least 2<sup>n</sup> across this cut.</p>
+        <figure class="lab">
+          <div class="labhead">Which wires cross? <span>05 / Cut rank</span></div>
+          <div class="scene">
+            <svg viewBox="0 0 450 262" id="cutPicture" role="img" aria-label="Three vertices with the wires crossing the selected cut in orange."></svg>
+            <div class="eq" id="rankRead"></div>
+          </div>
+          <div class="controls" id="cutsPanel">
+            Isolate <button>A</button><button>B</button><button>C</button>
+            <button id="cycleCuts" class="primary">Tour cuts</button>
+          </div>
+          <div class="controls" style="padding-top:0">
+            <label>AB <input id="ab" aria-label="AB bits" type="range" min="0" max="6" value="2"><output for="ab"></output></label>
+            <label>BC <input id="bc" aria-label="BC bits" type="range" min="0" max="6" value="1"><output for="bc"></output></label>
+            <label>CA <input id="ca" aria-label="CA bits" type="range" min="0" max="6" value="1"><output for="ca"></output></label>
+          </div>
+          <figcaption id="cutText"></figcaption>
+        </figure>
+        <p>Each crossing bit doubles the number of matching possibilities across the cut. A wire entirely on one side is just a fixed vector on that side after grouping. It doesn’t help. With <i>a</i>, <i>b</i>, <i>c</i> bits on AB, BC, CA respectively, the cut at A thus has rank 2<sup>a+c</sup>. Compare with 2<sup>n</sup> and take logarithms. Repeat at B and C.</p>
+        <div class="eq">a + c ≥ n, &nbsp; a + b ≥ n, &nbsp; b + c ≥ n.</div>
+        <p>Add them. Each wire has two ends and is counted twice, whereas the target has to satisfy all three cuts.</p>
+        <div class="eq">2(a + b + c) ≥ 3n &nbsp; ⇒ &nbsp; <strong>a + b + c ≥ 1½n.</strong></div>
+        <p>There’s our half-perimeter! For one bit we know more: a single nontrivial wire leaves a vertex disconnected. We need at least two wires, each with at least two possible values. Chapter 3 built exactly that. <strong>Two is the exact one-copy cost; 1½ is the lower bound per copy.</strong> The inequalities alone don’t construct an efficient many-copy solution.</p>
+        <details><summary>Can we do this for a lopsided triangle?</summary>
+          <p>Yes. Multiply A’s inequality by (AB + AC − BC)/2, B’s by (AB + BC − AC)/2, and C’s by (AC + BC − AB)/2. Each multiplier is nonnegative by the triangle inequality. Add. The coefficients on the left become the three side lengths, and the multipliers on the right sum to half the perimeter. So the weighted lower bound survives.</p>
+        </details>
+        <div class="note"><span class="micro">An old friend in disguise</span>The expression ∑<sub>i,j,k</sub> A<sub>ij</sub>B<sub>jk</sub>C<sub>ki</sub> uses one independent index per edge. Summing over <i>j</i> first gives the matrix entry (AB)<sub>ik</sub>. Taking C with just one 1 at (<i>k</i>, <i>i</i>) reads that entry out. This is why a triangle of wires turns up in research on matrix multiplication. In 1969 Volker Strassen famously reduced the eight multiplications for two 2 × 2 matrices to seven, trading in extra additions. The possibility of clever algebraic shortcuts makes lower bounds worth proving.</div>
+        <div class="check" data-quiz="4"></div>
+      </section>
+      <section id="spectral" data-title="Where rank runs out">
+        <h2>Three good tests can still miss the point.</h2>
+        <p>Change the rules slightly. Instead of producing the target from <em>one</em> network, let’s <em>add</em> the outputs of several networks. Perhaps each one can be cheap in a different way. The rank across one cut might come from one summand, and the rank across another cut from another.</p>
+        <p>Here is the preprint’s example. Label slots 0 through <i>d</i> − 1. Our old friend <i>Y</i> has a 1 at each triple (<i>j</i>, <i>j</i>, <i>j</i>). Make a different array <i>U</i>. For every <i>j</i> from 1 to <i>d</i> − 1, put 1s at</p>
+        <div class="eq">(0, j, j), &nbsp; (j, 0, j), &nbsp; (j, j, 0).</div>
+        <p>For <i>d</i> = 3, flatten <i>U</i> at A. Row 0 has marks at BC = 11 and 22. Row 1 has marks at 01 and 10. Row 2 has marks at 02 and 20. Each row has a mark no other row has. All three are independent. By symmetry this works at B and C too, and the same reasoning works for every <i>d</i> ≥ 2.</p>
+        <p>So <i>Y</i> and <i>U</i> both have rank <i>d</i> across every cut. But <i>U</i> is a sum of three simple pieces. In each piece one reader is fixed at 0 and the other two have a wire of dimension <i>d</i> − 1. No single piece coordinates all three.</p>
+        <h3>What would a better measuring stick do?</h3>
+        <p>Think of rank as a score. It cannot rise under local maps. Independent products multiply ranks. Put two matrices into separate diagonal blocks, with zeros elsewhere, and their ranks add. A <strong>spectral point</strong> φ is a nonnegative score with those same rules for tensors, normalized to 1 on a nonzero product of individual vectors.</p>
+        <p>Why the fuss about separate blocks? If you add a matrix to its negative, the sum is zero. With separate blocks, nothing cancels. We can always merge the blocks by local maps afterwards. That gives an <em>upper bound</em> for the score of an ordinary sum.</p>
+        <p>The deep existence result cited in the preprint gives a compatible family of scores across the plane. For a fixed nontrivial placement <i>S</i>, convert its score to bit-length units by setting</p>
+        <div class="eq">H(T) = Δ(S) log₂ φ(T).</div>
+        <p>For the geometric scores under discussion, <i>H</i> on each shared label equals the half-perimeter of <em>its readers</em> times its bit count. Products add in these units. For other tensors different scores may disagree; the paper writes 𝒫 for the supremum, the least upper bound of these values. You don’t need to compute 𝒫 for arbitrary tensors to use it.</p>
+        <details><summary>How much can addition buy us?</summary>
+          <p>Suppose each of <i>m</i> summands has φ-score at most <i>R</i>. Their direct sum, with separate blocks at each reader, has score at most <i>mR</i>. Merge the blocks. Monotonicity bounds the ordinary sum’s score by <i>mR</i> too. Take logs:</p>
+          <div class="eq">H(sum) ≤ largest H + Δ(S) log₂ m.</div>
+          <p>For three pieces on the unit triangle the surcharge is only 1½ log₂ 3 ≈ 2.377. It doesn’t grow with the size of a wire. The same upper bound works for 𝒫 because it holds for every compatible score.</p>
+        </details>
+        <figure class="lab">
+          <div class="labhead">Same ranks, different prices <span>06 / A separation</span></div>
+          <div class="scene">
+            <div class="micro" id="sameRank"></div>
+            <div class="rail">Y exact<div class="track"><div class="bar" id="barY"></div></div><output id="scoreY"></output></div>
+            <div class="rail">U ceiling<div class="track"><div class="bar rust" id="barU"></div></div><output id="scoreU"></output></div>
+            <div class="eq" id="gap"></div>
+          </div>
+          <div class="controls"><label>Label count d <input id="d" type="range" min="2" max="512" value="64"><output for="d"></output></label><button id="smallD">d = 3</button><button id="grow">Grow d</button></div>
+          <figcaption id="gapText"></figcaption>
+        </figure>
+        <p>The blue quantity is 1½ log₂ <i>d</i>. The orange bar shows log₂(<i>d</i> − 1) + 1½ log₂ 3, an <em>upper bound</em> on <i>U</i>’s price. Once blue exceeds that ceiling, even the most ingenious local maps cannot turn <i>U</i> into <i>Y</i>. Rank alone never noticed.</p>
+        <div class="note"><span class="micro">A historical thread</span>Strassen’s 1988 work on the asymptotic spectrum of tensors organized the search for such monotone scores. “Spectrum” here means a collection of ways to measure an object. You’re not being asked to find the eigenvalues of a cube.</div>
+        <p>We now have very good tools for <em>exact</em> transformations. But an arbitrarily small change can change rank: the matrix with diagonal 1 and 0 has rank one; replace the 0 by a millionth and it has rank two. Which lower bounds can we trust when the answer is only approximately right?</p>
+        <div class="check" data-quiz="5"></div>
+      </section>
+      <section id="arithmetic" data-title="Two kinds of small">
+        <h2>When is 1,024 close to zero?</h2>
+        <p>On a ruler, it isn’t. On a clock with 16 positions, it’s exactly back at zero. In fact it’s back at zero on clocks with 2, 4, 8, …, 1,024 positions. Number theorists have a way of turning that observation into a second notion of distance.</p>
+        <p>Factor a nonzero integer into a power of two times an odd number. Call the exponent <i>v</i><sub>2</sub>. For instance 40 = 2³ × 5, so <i>v</i><sub>2</sub>(40) = 3. The <strong>2-adic absolute value</strong> is 2 raised to the <em>negative</em> of this exponent. Define the size of zero to be zero.</p>
+        <div class="eq">|40|₂ = ⅛, &nbsp; |41|₂ = 1, &nbsp; |1024|₂ = 1/1024.</div>
+        <figure class="lab">
+          <div class="labhead">Count the trailing zeros <span>07 / Divisibility</span></div>
+          <div class="scene">
+            <div id="binary" style="font:clamp(24px,4.8vw,40px) var(--mono);letter-spacing:.06em"></div>
+            <div class="eq" id="factor"></div>
+            <div class="stages"><div><span class="micro">Ordinary size</span><span class="num" id="ordinary"></span></div><div><span class="micro">2-adic size</span><span class="num" id="adic"></span></div></div>
+          </div>
+          <div class="controls"><label>Integer <input type="range" id="integer" min="1" max="1025" value="40"><output for="integer"></output></label><button id="double">Double</button><button id="addOne">+ 1</button><button id="powers">Powers of 2</button></div>
+          <figcaption id="sizeText"></figcaption>
+        </figure>
+        <p>Each doubling appends a zero in binary. Ordinary size doubles; 2-adic size halves. Two integers are close in the second sense when their <em>difference</em> is divisible by a high power of two. For instance 3 and 1,027 are 1,024 apart on a ruler but only 1/1,024 apart in this distance.</p>
+        <div class="note"><span class="micro">Why a prime?</span>Prime factorization makes the count of factors of 2 additive under multiplication. So |<i>xy</i>|₂ = |<i>x</i>|₂ |<i>y</i>|₂, just as for ordinary size. Replacing 2 by 6 fails: neither 2 nor 3 contains a factor of 6, but their product does. Kurt Hensel introduced <i>p</i>-adic numbers in the late 1890s. You can use the divisibility idea here without constructing the full number system.</div>
+        <h3>Allow two different mistakes</h3>
+        <p>Imagine the target is 1. Your calculation gives −15.125. This looks terrible. But add one full turn of a 16-position clock, then correct a rounding error of ⅛:</p>
+        <div class="eq">1 = <span class="blue">−15.125</span> + <span class="hot">16</span> + 0.125.</div>
+        <p>Call the calculated value <i>Z</i>, the multiple of 16 <i>G</i>, and the ordinary leftover <i>L</i>. This is an example of the central equation <strong>Y = Z + G + L</strong>. Crucially, the <em>same</em> error need not be small both ways. One part can be huge on the ruler, the other can ignore divisibility altogether.</p>
+        <figure class="lab">
+          <div class="labhead">Take the error apart <span>08 / One entry</span></div>
+          <div class="scene">
+            <div class="micro">Y = Z + G + L</div>
+            <div class="eq" id="split"></div>
+            <div class="definition" id="splitInfo"></div>
+          </div>
+          <div class="controls">
+            <label>Wrap bits q <input id="q" type="range" min="1" max="10" value="4"><output for="q"></output></label>
+            <label>Fraction bits b <input id="b" type="range" min="0" max="10" value="3"><output for="b"></output></label>
+            <label>Turns <input id="turns" type="range" min="-4" max="4" value="1"><output for="turns"></output></label>
+          </div>
+          <figcaption id="splitText"></figcaption>
+        </figure>
+        <p>A number of the form integer / 2<sup>b</sup> is called <strong>dyadic</strong>. It can be written with at most <i>b</i> binary places after the point. The preprint controls this precision because clearing fractions by multiplication can use up the advantage gained from divisibility. In the limit, <i>b</i> must be small <em>compared with q</em>. Making both large at the same rate won’t do.</p>
+        <h3>How do we measure a whole array of leftovers?</h3>
+        <p>Imagine pouring all the entries into one long vector. Square their absolute values, add, take the square root. This is the <strong>Frobenius norm</strong>, written ‖<i>L</i>‖<sub>F</sub>. Two errors of size 0.1 together have norm √0.02 ≈ 0.141. Divide by the target’s norm to get a relative error. Our shared-bit cube contains two 1s, so its norm is √2. The relative error in this example is 0.1, or 10%.</p>
+        <div class="check" data-quiz="6"></div>
+      </section>
+      <section id="determinant" data-title="The determinant trick">
+        <h2>A small proof with a big idea.</h2>
+        <p>Could a rank-one matrix look like the two-by-two identity after both kinds of correction? Here’s a case we can settle completely. We’ll allow integer entries in <i>Z</i> and multiples of 8 in <i>G</i>. For now set <i>L</i> = 0.</p>
+        <p>Since <i>I</i> = <i>Z</i> + <i>G</i>, the diagonal entries of <i>Z</i> are 1 plus a multiple of 8. The off-diagonal entries are multiples of 8. Remember the determinant of a two-by-two matrix? Multiply down the main diagonal, then subtract the product along the other diagonal.</p>
+        <figure class="lab">
+          <div class="labhead">Try to erase a direction <span>09 / Determinant</span></div>
+          <div class="scene">
+            <div class="stages">
+              <div><div class="micro">Z = I − G</div><div class="matrix" id="matrixZ"></div></div>
+              <div><div class="micro">Determinant</div><div class="num" id="det"></div><div id="moddet" class="hot"></div></div>
+            </div>
+            <div class="eq" id="detWork"></div>
+          </div>
+          <div class="controls" id="edits">
+            <button>Change ↖</button><button>Change ↗</button><button>Change ↙</button><button>Change ↘</button><button id="restore">Reset</button>
+          </div>
+          <figcaption>Each button cycles one entry through shifts by multiples of 8. A determinant of zero would mean the rows were dependent. Can the remainder ever be zero?</figcaption>
+        </figure>
+        <p>Reduce the determinant modulo 8. The first product leaves remainder 1 × 1; the second leaves 0 × 0. The difference leaves 1, so the determinant can never be zero. Whatever the size of <i>G</i>, <i>Z</i> has rank two.</p>
+        <h3>Now let both errors act</h3>
+        <p>Allow halves in <i>Z</i> (<i>b</i> = 1), still take <i>q</i> = 3, and suppose ‖<i>L</i>‖<sub>F</sub> ≤ ½. Write <i>B</i> = <i>Z</i> + <i>G</i> = <i>I</i> − <i>L</i>. We’ll trap one number, det <i>B</i>, between incompatible bounds if <i>Z</i> has rank at most one.</p>
+        <ol>
+          <li><strong>It can’t vanish.</strong> Every entry of <i>L</i> has magnitude at most ½. Each diagonal entry of <i>B</i> is at least ½. For the determinant to vanish, the two off-diagonal entries would both need magnitude at least ½ to match that diagonal product, since neither exceeds ½. Those two entries alone would already give a norm larger than ½.</li>
+          <li><strong>It can’t be big.</strong> The diagonal entries have magnitude at most 1½, the others at most ½. So |det <i>B</i>| ≤ 1.5² + 0.5² = 2.5.</li>
+          <li><strong>But low rank would make it big.</strong> Expand the determinant by choosing each row from <i>Z</i> or <i>G</i>. The all-<i>Z</i> term is zero if rank is at most one. A mixed term has one row of multiples of 8 and another of multiples of ½. Its determinant is a multiple of 4. The all-<i>G</i> term is a multiple of 64. Their sum is divisible by 4.</li>
+        </ol>
+        <div class="eq">0 &lt; |det B| ≤ 2.5 &nbsp; but &nbsp; |det B| ≥ 4.</div>
+        <p>Impossible. So <i>Z</i> still needs both directions. Notice precisely where the fraction bit mattered: it weakened 8 to 4. This is a small version of the tension between <i>b</i> and <i>q</i>.</p>
+        <details><summary>Why are we allowed to expand by rows?</summary><p>Write [<i>u</i>, <i>v</i>] for the determinant with rows <i>u</i> and <i>v</i>. The formula <i>u</i>₁<i>v</i>₂ − <i>u</i>₂<i>v</i>₁ distributes over addition in each row separately. Thus [<i>z</i>₁ + <i>g</i>₁, <i>z</i>₂ + <i>g</i>₂] equals [<i>z</i>₁, <i>z</i>₂] + [<i>z</i>₁, <i>g</i>₂] + [<i>g</i>₁, <i>z</i>₂] + [<i>g</i>₁, <i>g</i>₂]. That is multilinearity again, just as in chapter 2.</p></details>
+        <p>The paper’s Theorem 2.1 uses a nonzero square subdeterminant, called a <em>minor</em>, and sharper estimates to handle large flattenings. It’s an important first step. Chapter 6 showed why even excellent bounds on individual flattenings don’t finish the problem for sums.</p>
+        <div class="check" data-quiz="7"></div>
+      </section>
+      <section id="bound" data-title="The two-error theorem">
+        <h2>Can small errors buy a big saving?</h2>
+        <p>Let’s put the pieces together. We want many copies of a particular product of shared labels <i>Y</i>. We’re allowed to make local changes to networks of pairwise wires, add their results, and tolerate two kinds of error. If the number of copies doubles, could the wire cost per copy drop from 1.5 to, say, 1.4 forever?</p>
+        <p>Under the following conditions, the preprint’s answer is <strong>no</strong>. Before reading the result, we need a short dictionary for large numbers.</p>
+        <ul>
+          <li><strong>o(n)</strong> means a quantity whose ratio to <i>n</i> tends to zero. For example √<i>n</i> grows, but √<i>n</i>/<i>n</i> shrinks. A fixed 0.01<i>n</i> is not o(<i>n</i>).</li>
+          <li><strong>Subexponentially many</strong> means the number <i>m</i> of summands satisfies (log₂ <i>m</i>)/<i>n</i> → 0. Examples: <i>n</i>² or 2<sup>√n</sup>. A list of 2<sup>0.01n</sup> summands grows too fast.</li>
+        </ul>
+        <div class="theorem">
+          <span class="micro blue">Corollary 1.2 · In our notation</span>
+          <h3>The lower bound per copy</h3>
+          <p>Fix a finite set of points in the plane and a product <i>Y</i> of shared labels there. For each <i>n</i>, suppose</p>
+          <div class="eq">Y<sup>⊗n</sup> = Z<sub>n</sub> + G<sub>n</sub> + L<sub>n</sub>.</div>
+          <ul>
+            <li><i>Z</i><sub>n</sub> is a sum of subexponentially many local images of wire products on those points. Its entries are integer multiples of 2<sup>−b</sup>.</li>
+            <li>Each entry of <i>G</i><sub>n</sub> is an integer multiple of 2<sup>q</sup>. The integers <i>b</i> ≥ 0 and <i>q</i> ≥ 1 may depend on <i>n</i>, with <i>b</i>/<i>q</i> → 0.</li>
+            <li>The relative error ‖<i>L</i><sub>n</sub>‖<sub>F</sub> / ‖<i>Y</i>‖<sub>F</sub><sup>n</sup> tends to zero.</li>
+          </ul>
+          <p>Then the <strong>largest</strong> weighted wire length among the summands is at least</p>
+          <div class="eq">n w(Y) − o(n).</div>
+        </div>
+        <p>On the unit triangle take <i>Y</i> to be our one shared bit. The bound reads 1.5<i>n</i> − o(<i>n</i>). A saving of 0.1<i>n</i> would persist after dividing by <i>n</i>, so it is ruled out. A saving of √<i>n</i> would disappear after division. The statement alone doesn’t tell us whether that saving is achievable.</p>
+        <h3>See a finite bound approach the limit</h3>
+        <p>The paper gives a numerical inequality before taking limits. Here it is specialized to the triangle. We set the relative error allowance to 1/<i>n</i>, allow one fractional bit and require divisibility by 2<sup>n</sup>. Start with <i>n</i> summands. Increase the number of copies, then try allowing exponentially many summands instead.</p>
+        <figure class="lab">
+          <div class="labhead">The price per copy <span>10 / Theorem 1.1</span></div>
+          <div class="scene">
+            <svg id="plot" viewBox="0 0 480 235" role="img" aria-label="Finite guaranteed wire cost per copy for powers of two from eight to sixty-five thousand five hundred thirty-six."></svg>
+            <div class="stages"><div><span class="micro">Copies</span><span id="copies" class="num"></span></div><div><span class="micro">Guaranteed per copy</span><span id="guarantee" class="num"></span></div><div><span class="micro">Target price</span><span class="num">1.5000</span></div></div>
+          </div>
+          <div class="controls"><label>log₂ n <input id="power" type="range" min="3" max="16" value="7"><output for="power"></output></label><button id="linear">m = n</button><button id="exponential">m = 2ⁿ</button><button class="primary" id="scale">Play</button></div>
+          <figcaption id="boundText"></figcaption>
+        </figure>
+        <details><summary>Work through the plotted calculation</summary>
+          <p>Let ε = 1/<i>n</i> and <i>t</i> = log₂(1 + 3ε) + 1/(1 + <i>n</i>). These are the two penalties α and β of Theorem 1.1 added together. For our range <i>t</i> &lt; 1. The triangle has diameter 1, half-perimeter 1½. Each copy of the target has eight entries including zeros, so the log of the total entry count is 3<i>n</i>.</p>
+          <p>The theorem bounds how much spectral value can be lost to the two errors. Dividing by <i>n</i> gives a loss per copy at most</p>
+          <div class="eq">(3t + 1.5 log₂(3)/n) / (1 − t).</div>
+          <p>Then subtract the sum surcharge from chapter 6, namely 1.5 log₂(<i>m</i>)/<i>n</i>. The plot starts at 1.5, deducts both quantities, and replaces negative lower bounds by the trivial bound zero. It displays a guarantee, not the measured cost of a construction.</p>
+        </details>
+        <h3>Why the summand condition matters</h3>
+        <p>There’s an actual shortcut when we allow 2<sup>n</sup> summands. Expand the shared string into a sum with one term for every possible string <i>s</i>. Each term is simply <i>e</i><sub>s</sub> ⊗ <i>e</i><sub>s</sub> ⊗ <i>e</i><sub>s</sub>. It needs no nontrivial wires: each point emits its fixed vector. All the coordination is now in <em>which summand</em> we’re using. That’s where the price went.</p>
+        <h3>What the hard proof has to do</h3>
+        <p>The step from the numerical inequality to the corollary is within reach: both losses per copy go to zero under the assumptions. The inequality itself is the hard part. A useful picture from the paper is to tile a large box with copies of a network, then join matching internal wires. The interior grows faster than the boundary: a square of side <i>k</i> has <i>k</i>² tiles but just 4<i>k</i> exposed unit edges.</p>
+        <figure class="lab">
+          <div class="labhead">Interior versus boundary <span>11 / Proof intuition</span></div>
+          <div class="scene">
+            <svg id="box" viewBox="0 0 260 220" style="max-width:320px" role="img" aria-label="A square grid of blue tiles with exposed edges marked orange."></svg>
+            <div class="eq" id="boxRead"></div>
+          </div>
+          <div class="controls"><label>Side k <input type="range" id="side" min="1" max="32" value="5"><output for="side"></output></label><button id="tile">Grow box</button></div>
+          <figcaption>Colored edges count exposed sides, including two at each corner tile when k &gt; 1. Watch the number of exposed edges <em>per tile</em> shrink.</figcaption>
+        </figure>
+        <p>This picture explains why paying for boundary data can become affordable. It’s not a proof: one must control errors while joining copies, recover the shared indices from the boundary information, and establish that suitable comparison rules exist. Parts II and III of the preprint do that work. We’ll use the result to see why a number theorist would care.</p>
+        <div class="check" data-quiz="8"></div>
+      </section>
+      <section id="trace" data-title="Back to number theory">
+        <h2>Two views of the same number.</h2>
+        <p>Here’s the oldest idea in our story: a nonzero integer has absolute value at least one. So if clever algebra produces an integer strictly between 0 and 1, we know some assumption must have failed. Require divisibility by 16 and the forbidden gap grows: a nonzero multiple of 16 has size at least 16.</p>
+        <p>Many arguments in <strong>Diophantine approximation</strong> try to turn a surprisingly accurate approximation into just such an impossible integer. For a taste, suppose <i>p</i>/<i>r</i> is close to √2, with positive integers <i>p</i>, <i>r</i>. Then</p>
+        <div class="eq">(p − r√2)(p + r√2) = p² − 2r².</div>
+        <p>Since √2 is irrational, the right side is a nonzero integer. Its absolute value is at least 1. Divide by <i>r</i>(<i>p</i> + <i>r</i>√2) and you get a concrete limit on the accuracy:</p>
+        <div class="eq">|p/r − √2| ≥ 1 / [r(p + r√2)].</div>
+        <p>Take 7/5. Since 49 − 50 = −1, equality holds! The small error of about 0.0142 is balanced by the other, much larger factor. This multiplication of conjugates is a <strong>norm</strong> in number theory. The paper uses a related idea based on addition.</p>
+        <h3>Keep the rational part, cancel the radical</h3>
+        <p>The numbers <i>a</i> + <i>b</i>√2 with rational <i>a</i>, <i>b</i> form a <strong>number field</strong> called ℚ(√2). You can add, subtract, multiply and divide by nonzero elements without leaving this collection. There are two consistent ways to read its numbers inside the real numbers. Send √2 to the positive root of <i>x</i>² = 2, or to the negative one. Each reading is called an <strong>embedding</strong>.</p>
+        <figure class="lab">
+          <div class="labhead">Add the conjugates <span>12 / Field trace</span></div>
+          <div class="scene">
+            <div class="stages"><div><span class="micro">First reading</span><span id="minus" class="num"></span></div><div><span class="micro">Second reading</span><span id="plus" class="num"></span></div></div>
+            <div class="eq" id="sumTrace"></div>
+            <div id="traceFactor" class="hot"></div>
+          </div>
+          <div class="controls"><label>a <input type="range" id="rational" min="1" max="32" value="8"><output for="rational"></output></label><label>b <input type="range" id="radical" min="0" max="24" value="5"><output for="radical"></output></label><button id="conjugate">Vary b</button></div>
+          <figcaption>Hold a fixed. Changing b pulls the two readings in opposite directions by exactly the same amount. Their sum, called the trace, stays at 2a. Here a and b are integers, so the trace is an integer too.</figcaption>
+        </figure>
+        <p>With <i>a</i> = 8 and <i>b</i> = 5, one reading is about 0.929, close to 1. The other is about 15.071. Add them to get exactly 16. Rearrange:</p>
+        <div class="eq">1 = −(8 + 5√2) + 16 + (5√2 − 7).</div>
+        <p>Do you recognize the pattern? A large negative term, a highly divisible integer, and a small remainder. This is the <em>shape</em> of our two-error equation. The first term is irrational, so it does not yet satisfy the dyadic requirement. The distinction matters.</p>
+        <h3>Where tensors earn their keep</h3>
+        <p>Now replace each number by a whole array of algebraic numbers. Take the trace entry by entry. At one reading the array is nearly our costly target <i>Y</i>. At other readings the entries might be enormous. Ordinary size estimates can no longer dismiss them. But what if those enormous arrays can be built from cheap wires?</p>
+        <p>For example, multiplying every entry of a wire by a million is a local linear map, reversible by dividing at the same point. It cannot change its spectral value. This gives us a useful distinction: <strong>large entries need not mean expensive structure.</strong></p>
+        <ol>
+          <li>In the preprint’s argument, a carefully chosen multiplier makes the trace <i>G</i> divisible by a large power of two while keeping the desired contribution close to <i>Y</i>.</li>
+          <li>Collect the other modeled contributions as <i>A</i> and residual errors as <i>R</i>. Then <i>G</i> = <i>Y</i> + <i>A</i> + <i>R</i>, so <i>Y</i> = (−<i>A</i>) + <i>G</i> − <i>R</i>.</li>
+          <li>Under extra hypotheses, replace −<i>A</i> by a dyadic <i>Z</i> with controlled spectral value. The replacement error joins −<i>R</i> in <i>L</i>. Rounding entries independently would give no such structural guarantee.</li>
+          <li>Apply the two-error bound to powers. If the approximations were too accurate and the other descriptions too cheap, the resulting <i>Z</i> would have to be both below and essentially at the target’s price.</li>
+        </ol>
+        <p>This is the bridge to arithmetic. A <strong>place</strong> is a way of measuring size, such as an ordinary absolute value from an embedding, or one based on divisibility by a prime. The paper compares approximations at several places. Its transfer theorems require additional bounds on sizes, denominators and families of descriptions. The little trace calculation explains the strategy, not those technical results.</p>
+        <div class="check" data-quiz="9"></div>
+        <h3>One last problem, from start to finish</h3>
+        <p>Put A = (0, 0), B = (3, 0) and C = (0, 4). Let <i>Y</i> contain an eight-way label shared by all three and an independent four-way label on AB. Try to compute the lower bound per copy. Then suppose only <i>n</i>² summands are allowed, <i>b</i> = 2, <i>q</i> = <i>n</i>, and relative error is 1/√<i>n</i>. Could every summand have cost at most 23<i>n</i> for all large <i>n</i>?</p>
+        <details><summary>Hint 1 · Separate the labels</summary><p>The two labels have different sets of readers. Draw a band around each set separately. The Pythagorean theorem gives BC = √(3² + 4²) = 5.</p></details>
+        <details><summary>Hint 2 · Convert choices to bits</summary><p>Eight choices are three bits, and four choices are two bits. The first price uses half of 3 + 4 + 5. The second uses the length AB alone.</p></details>
+        <details><summary>Full solution · Check the hypotheses too</summary><p>The triangle contributes 6 × 3 = 18, the wire 3 × 2 = 6, so <i>w</i>(<i>Y</i>) = 24. The summand penalty per copy vanishes because log₂(<i>n</i>²)/<i>n</i> = 2 log₂(<i>n</i>)/<i>n</i> → 0. The fraction ratio 2/<i>n</i> and relative error 1/√<i>n</i> both tend to zero. Under the stated wire and divisibility assumptions, some summand costs at least 24<i>n</i> − o(<i>n</i>). A ceiling of 23<i>n</i> on every summand would leave a permanent gap of one unit per copy. Impossible.</p></details>
+        <div class="note"><span class="micro">The thread to keep</span>A repeated index is a demand for agreement. A tensor records which choices agree. Geometry measures how far the agreement reaches. Arithmetic asks whether rounding and divisibility can conceal its cost. Under the theorem’s conditions, they cannot hide a fixed saving per copy.</div>
+      </section>
+      <div id="reading">
+        <div class="kicker">Reading notes</div>
+        <h2>Where to go next</h2>
+        <p>This is a guided reading of a recent research preprint. The examples, elementary proofs and animations here are teaching aids. The general spectral and stability theorems are reported from the paper, not independently proved in this lesson.</p>
+        <ol>
+          <li><a href="https://raw.githubusercontent.com/openai/math/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf">OpenAI, <cite>Arithmetic tensor geometry</cite> (December 2026, PDF)</a>. Start with §§1.1–1.3. Match Theorem 1.1 and Corollary 1.2 to chapter 9. Then read §2 for the determinant argument and §3 for the score rules. Sections 6–8 cover boundary recovery; §16 gives the precise number-field results.</li>
+          <li><a href="https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf">OpenAI, <cite>Euclidean geometry in the asymptotic spectrum of tensors</cite></a>. The earlier exact theory. Look for the planar shared-label formula in Theorem 5.3.</li>
+          <li><a href="https://doi.org/10.1090/bull/1880">Wigderson &amp; Zuiddam, <cite>Asymptotic spectra: theory, applications, and extensions</cite></a>. Background on why many different measurements can be more informative than rank alone.</li>
+        </ol>
+        <footer><a href="index.html">← Learning hub</a><a href="#top">Back to top ↑</a></footer>
+      </div>
+    </article>
+  </div>
+</main>
+<dialog id="chapters" aria-labelledby="chapterTitle">
+  <div class="summary"><h3 id="chapterTitle">Chapters</h3><button data-close aria-label="Close chapters">✕</button></div>
+  <nav class="toc" aria-label="Jump to a chapter"></nav>
+</dialog>
+<dialog id="glossary" aria-labelledby="glossTitle">
+  <div class="summary"><h3 id="glossTitle">Glossary</h3><button data-close aria-label="Close glossary">✕</button></div>
+  <dl class="definition">
+    <dt>Bit · log₂ d</dt><dd>A binary choice. A label with d choices carries log₂ d bits by counting possibilities.</dd>
+    <dt>Cut · flattening</dt><dd>Split the readers into two groups. Use one group’s indices as row labels and the others as columns to make a matrix.</dd>
+    <dt>Diagonal · D<sub>I</sub>(d)</dt><dd>An array with a 1 exactly where all readers in I have the same label from d possibilities.</dd>
+    <dt>Dyadic</dt><dd>An integer divided by a power of 2. For example, 5/8 = 0.625.</dd>
+    <dt>Embedding · conjugates</dt><dd>A consistent way of reading a number field inside another field. Different embeddings can give different readings of the same element, called conjugates.</dd>
+    <dt>Frobenius norm · ‖T‖<sub>F</sub></dt><dd>Square the magnitudes of the entries, add, and take the square root.</dd>
+    <dt>Half-perimeter · Δ(I)</dt><dd>Half the length of a rubber band around the points in I. For two points this is their distance.</dd>
+    <dt>Index</dt><dd>A slot number. Reusing it ties choices together.</dd>
+    <dt>Little-o · o(n)</dt><dd>A quantity that, divided by n, tends to zero as n grows.</dd>
+    <dt>Place</dt><dd>A notion of size on a number field, considered up to equivalent absolute values.</dd>
+    <dt>Rank</dt><dd>Maximum number of independent rows of a matrix, also the maximum number of independent columns.</dd>
+    <dt>Restriction</dt><dd>A separate linear map at each point, allowed to act jointly on all the factors located there.</dd>
+    <dt>Spectral point · φ</dt><dd>A normalized score that cannot increase under restriction, multiplies on tensor products and adds on direct sums.</dd>
+    <dt>Tensor · ⊗</dt><dd>A multilinear object represented by an array in chosen bases. Its product with another tensor keeps every pairwise product of entries.</dd>
+    <dt>Trace of a field element</dt><dd>Sum of its readings over all embeddings of the number field into the complex numbers.</dd>
+    <dt>Wire</dt><dd>An index shared by two readers. Its weighted length is distance times log₂ of the number of choices.</dd>
+  </dl>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const num = id => Number($(id).value);
+const text = (id,value) => { $(id).textContent = value; };
+const html = (id,value) => { $(id).innerHTML = value; };
+const pressed = (el,value) => el.setAttribute('aria-pressed',String(value));
+const sequence = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+const fixed = (n,places=3) => Number(n.toFixed(places)).toString();
+const line = (a,b,attrs='') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${attrs}/>`;
+const label = (x,y,s,color='#182339',size=16) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${color}">${s}</text>`;
+function bind(ids,render) {
+  function update() {
+    for (const id of ids) {
+      const out = document.querySelector(`output[for="${id}"]`);
+      if (out) out.textContent = $(id).value;
+    }
+    render();
+  }
+  for (const id of ids) $(id).oninput = update;
+  update();
+  return update;
+}
+
+// Navigation stays in sync with both anchor jumps and ordinary reading.
+const chapters = all('section');
+const pad = n => String(n).padStart(2,'0');
+chapters.forEach((section,i) => {
+  section.insertAdjacentHTML('afterbegin',`<div class="kicker">Chapter ${pad(i+1)}</div>`);
+});
+for (const toc of all('.toc')) {
+  toc.innerHTML = chapters.map((s,i)=>`<a href="#${s.id}"><span class="number">${pad(i+1)}</span>${s.dataset.title}</a>`).join('') +
+    '<a href="#reading"><span class="number">↗</span>Reading notes</a>';
+  toc.onclick = () => $('chapters').close();
+}
+for (const button of all('[data-open]')) button.onclick = () => $(button.dataset.open).showModal();
+for (const button of all('[data-close]')) button.onclick = () => button.closest('dialog').close();
+for (const dialog of all('dialog')) {
+  dialog.onclick = e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dialog.close();
+  };
+}
+const destinations = [...chapters,$('reading')];
+let current;
+function progress() {
+  const end = document.documentElement.scrollHeight - innerHeight;
+  $('progress').style.width = `${Math.min(100,100*scrollY/Math.max(1,end))}%`;
+  const active = scrollY>=end-2 ? $('reading') :
+    destinations.filter(s=>s.getBoundingClientRect().top<155).pop() || chapters[0];
+  if (current === active) return;
+  current = active;
+  for (const a of all('.toc a')) {
+    if (a.hash === '#'+active.id) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  }
+  const rail = document.querySelector('aside'), link = rail.querySelector('[aria-current]');
+  if (link.offsetTop<rail.scrollTop || link.offsetTop+link.offsetHeight>rail.scrollTop+rail.clientHeight)
+    rail.scrollTop = link.offsetTop-rail.clientHeight/2;
+}
+addEventListener('scroll',progress,{passive:true});
+addEventListener('resize',progress);
+addEventListener('load',progress);
+
+// Autoplay is optional. Only one user-started demonstration runs at a time.
+let stopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let run = null;
+function cancelDemo() {
+  if (!run) return;
+  cancelAnimationFrame(run.frame);
+  run.button.textContent = run.title;
+  run = null;
+}
+function demo(id,duration,draw) {
+  const button = $(id);
+  button.addEventListener('click',()=>{
+    const wasRunning = run?.button === button;
+    cancelDemo();
+    if (wasRunning) return;
+    const start = performance.now();
+    run = {button,title:button.textContent};
+    button.textContent = 'Stop';
+    function tick(now) {
+      const t = Math.max(0,Math.min(1,(now-start)/duration));
+      draw(t);
+      if (t<1) run.frame = requestAnimationFrame(tick);
+      else cancelDemo();
+    }
+    tick(start);
+  });
+}
+document.addEventListener('input', cancelDemo, true);
+document.addEventListener('click',event=>{
+  if (run && event.target.closest('button') !== run.button) cancelDemo();
+},true);
+function motionState() {
+  document.body.classList.toggle('paused',stopped);
+  const action = stopped ? 'Resume motion' : 'Pause motion';
+  $('motion').setAttribute('aria-label',action);
+  $('motion').innerHTML = `<svg class="icon"><use href="#${stopped?'play':'pause'}"/></svg><span>${action}</span>`;
+}
+$('motion').onclick = () => {stopped=!stopped; motionState();};
+motionState();
+html('sheets',sequence(14,i=>`<use href="#tri" transform="translate(${(i+1)*4} ${-2.4*(i+1)})"/>`));
+let bit = 0, lastFlip = 0;
+function flip() {
+  bit = 1-bit;
+  for (const vertex of all('.bit')) vertex.textContent = bit;
+  lastFlip = performance.now();
+}
+$('flip').onclick = flip;
+setInterval(()=>{
+  if (!stopped && !document.hidden && scrollY < 600 && performance.now()-lastFlip>2400) flip();
+},250);
+
+// 1. Highlight one column at a time, then add the matching products.
+let fruitStep=0, swapped=false;
+function bill(step) {
+  fruitStep = step;
+  const [a,b] = swapped ? [5,4] : [4,5];
+  const values=[2,3,a,b,2*a,3*b];
+  all('#fruit .cell').forEach((cell,i)=>{
+    cell.textContent = values[i];
+    cell.className='cell';
+    if (step===i%2+1 || step===3 && i>=4) cell.classList.add(i<4?'lit':'product');
+  });
+  text('bill',['x₀ y₀ + x₁ y₁',`j = 0 :  2 × ${a} = ${2*a}`,`j = 1 :  3 × ${b} = ${3*b}`,`${2*a} + ${3*b} = $${2*a+3*b}`][step]);
+  text('billText', (swapped?'Quantities reversed. ':'') + [
+    'The two columns are slots 0 and 1. Play the calculation, or advance one step at a time.',
+    `Slot 0 pairs the apple price with ${swapped?'pears. The slot numbers match, but the fruit no longer does.':'the number of apples.'}`,
+    `Slot 1 pairs the pear price with ${swapped?'apples.':'the number of pears.'}`,
+    swapped?'The arithmetic works, but this is the wrong bill. Swap the quantities back to restore agreement.':'Only matching pairs entered the sum. The index did the bookkeeping.'
+  ][step]);
+}
+bill(0);
+$('nextFruit').onclick = () => bill((fruitStep+1)%4);
+$('swap').onclick = () => {swapped=!swapped; pressed($('swap'),swapped); bill(3);};
+demo('scan',3600,t=>{const step=Math.min(3,1+Math.floor(t*3)); if (step!==fruitStep) bill(step);});
+
+// 2. Each vertex is numbered by the binary string ijk. Each slice fixes k.
+const toggles=all('#bits button').slice(0,3);
+const binary = v=>v.toString(2).padStart(3,'0');
+const corner = v=>[36+98*((v>>1)&1)+50*(v&1),60+96*(v>>2)-38*(v&1)];
+let selected;
+function inspect(v) {
+  if (selected===v) return;
+  selected=v;
+  const key=binary(v);
+  toggles.forEach((btn,i)=>{btn.textContent='ijk'[i]+' = '+key[i]; pressed(btn,key[i]==='1');});
+  const connected = sequence(8,i=>[1,2,4].map(mask=>i&mask?'':line(corner(i),corner(i|mask))).join(''));
+  html('cube',`<g stroke="#8ba4ce" stroke-width="1.5">${connected}</g>`+sequence(8,i=>{
+    const [x,y]=corner(i);
+    return `<circle cx="${x}" cy="${y}" r="9" fill="${i===0||i===7?'#234fc6':'#fff'}" stroke="#7892c9"/>
+      ${i===v?`<circle cx="${x}" cy="${y}" r="13" stroke="#dc4f21" stroke-width="2.5" fill="none"/>`:''}
+      ${label(x+(i&2?21:-21),y+(i&4?21:-12),binary(i),'#203e6b',12)}`;
+  }));
+  html('slices',sequence(2,k=>`<div><span class="micro">k = ${k}</span><span class="matrix">${sequence(4,p=>{
+    const i=p*2+k, one=i===0||i===7;
+    return `<span class="tile ${one?'lit':''} ${i===v?'pick':''}">${+one}</span>`;
+  })}</span></div>`));
+  const match = v===0 || v===7;
+  text('entry',`D[${key.split('').join(', ')}] = ${+match}`);
+  text('tensorText',`Read row i, column j of layer k. ${match?'All three agree, so this product is included.':'At least one index differs, so this product contributes zero.'} Orange marks the selected entry. Blue marks the two 1s.`);
+}
+toggles.forEach((btn,i)=>btn.onclick=()=>inspect(selected^(4>>i)));
+inspect(0);
+demo('walk',6400,t=>inspect(Math.min(7,Math.floor(t*8))));
+
+// 3. The middle basis transformation kills mismatched pairs.
+html('terms',sequence(4,()=>'<div class="term"></div>'));
+function filter(on) {
+  all('.term').forEach((card,i)=>{
+    const a=i>>1,b=i&1,pass=a===b;
+    card.className='term'+(on?(pass?' pass':' fail'):'');
+    card.innerHTML=`<span>${a} · ${a}${b} · ${b}</span><strong>${on?(pass?`→ ${a}${a}${b}`:'→ zero'):'↓'}</strong>`;
+  });
+  text('middle',on?'i = k?':'B');
+  $('filterBox').setAttribute('fill',on?'#c3481e':'#234fc6');
+  text('wireResult',on?'Two survivors: 000 + 111':'Four independent pairings');
+  text('wireText',on?'The two surviving strings label basis tensors, not ordinary numbers. Their sum is exactly the three-reader diagonal.':'A and C know only their own bit. B can see both. Predict which terms will survive before applying the filter.');
+}
+$('filter').onclick=()=>filter(true);
+$('unfilter').onclick=()=>filter(false);
+filter(false);
+
+// 4. Base AB has length one; screen coordinates use 220 pixels per unit.
+function renderHull() {
+  const x=num('cx'),h=num('cy'),d=num('dimension'),bits=Math.log2(d);
+  const ac=Math.hypot(x,h),bc=Math.hypot(1-x,h);
+  const delta=(1+ac+bc)/2, X=130+220*x,Y=253-220*h;
+  $('polygon').setAttribute('d',`M130 253L${X} ${Y}L350 253Z`);
+  $('heightLine').setAttribute('d',`M${X} 253V${Y}`);
+  $('handle').setAttribute('transform',`translate(${X} ${Y})`);
+  for (const [id,end,s,sign] of [['sideAC',130,ac,-1],['sideBC',350,bc,1]]) {
+    const nearBase=h<.5;
+    $(id).setAttribute('x',nearBase?(sign<0?120:360):(X+end)/2+sign*26);
+    $(id).setAttribute('y',nearBase?95:(Y+253)/2-8);
+    text(id,`${nearBase?(sign<0?'AC ':'BC '):''}${fixed(s)}`);
+  }
+  text('price',`Δ × log₂ d ≈ ${fixed(delta)} × ${fixed(bits)} ≈ ${fixed(delta*bits)}`);
+  text('extra',`Extra cost over AB: ${fixed((delta-1)*bits)} bit-lengths`);
+  text('hullText',h===0?(x>=0&&x<=1?'C is already inside the segment. The hull stays the same.':'The hull is now the longer segment between the two extreme points.'):
+    `The band runs AB + BC + CA ≈ 1 + ${fixed(bc)} + ${fixed(ac)}. Halve that, then multiply by the bit count. Drag C or adjust its coordinates.`);
+}
+const drawHull=bind(['cx','cy','dimension'],renderHull);
+function moveC(x,y) { $('cx').value=x; $('cy').value=y; drawHull(); }
+$('equilateral').onclick=()=>moveC(.5,Math.sqrt(3)/2);
+$('flat').onclick=()=>moveC(.5,0);
+$('outside').onclick=()=>moveC(1.35,0);
+demo('lift',3000,t=>moveC(.5,Math.sqrt(3)/4*(1-Math.cos(Math.PI*t))));
+$('handle').onpointerdown=e=>{
+  cancelDemo();
+  $('handle').setPointerCapture(e.pointerId);
+};
+$('handle').onpointermove=e=>{
+  if (!$('handle').hasPointerCapture(e.pointerId)) return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('hull').getScreenCTM().inverse());
+  moveC((p.x-130)/220,(253-p.y)/220);
+};
+const drawShadow=bind(['theta'],()=>{
+  const theta=num('theta')*Math.PI/180;
+  document.querySelector('output[for=theta]').textContent=num('theta')+'°';
+  const points=[0,1,2].map(i=>{
+    const a=theta+i*2*Math.PI/3;
+    return [200+95*Math.sin(a),111-95*Math.cos(a)];
+  });
+  const xs=points.map(p=>p[0]),lo=Math.min(...xs),hi=Math.max(...xs);
+  html('shadow',`<polygon points="${points.join(' ')}" fill="#e0eaff" stroke="#234fc6" stroke-width="2"/>`+
+    points.map(p=>line(p,[p[0],238],'stroke="#627fba" stroke-dasharray="4 4"')).join('')+
+    line([30,238],[370,238],'stroke="#8698be"')+line([lo,238],[hi,238],'stroke="#dc4f21" stroke-width="6"')+
+    label(200,264,'Projected shadow','#ad411b'));
+  text('widthRead',`Width ≈ ${fixed((hi-lo)/(95*Math.sqrt(3)))} side lengths`);
+});
+function sweep(button,id,draw,start,end,duration=4000) {
+  let prev;
+  demo(button,duration,t=>{
+    const value=Math.round(start+(end-start)*t);
+    if (t>0 && prev===value) return;
+    prev=value;
+    $(id).value=value;
+    draw();
+  });
+}
+sweep('turn','theta',drawShadow,0,180,6000);
+
+// 5. Each cut sees only the two edges incident to the isolated reader.
+const vertices=[[90,214],[360,214],[225,36]];
+const edges=['ab','bc','ca'];
+const cutButtons=all('#cutsPanel button').slice(0,3);
+let isolate=0;
+function cut(i) {
+  isolate=i;
+  cutButtons.forEach((b,j)=>pressed(b,i===j));
+  const bits=edges.map(num),sum=bits.reduce((a,b)=>a+b);
+  const internal=(i+1)%3, cross=sum-bits[internal];
+  const [a,b]=vertices[i],dx=225-a,dy=155-b;
+  const center=[a+.52*dx,b+.52*dy],length=Math.hypot(dx,dy);
+  const end=s=>[center[0]+s*dy*105/length,center[1]-s*dx*105/length];
+  html('cutPicture',line(end(-1),end(1),'stroke="#34415a" stroke-width="2" stroke-dasharray="6 5"')+
+    sequence(3,j=>{
+      const u=vertices[j],v=vertices[(j+1)%3];
+      const color=j===internal?'#8ca0c5':'#df4b1f';
+      const [x,y]=[[225,244],[332,117],[118,117]][j];
+      return line(u,v,`stroke="${color}" stroke-width="${1+bits[j]*1.35}" ${bits[j]?'':'stroke-dasharray="3 5"'}`)+
+        label(x,y,bits[j]+(bits[j]===1?' bit':' bits'),j===internal?'#4b5c7a':'#ab3915',17);
+    })+vertices.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="21" fill="${i===j?'#bf4019':'#234fc6'}"/>`+label(x,y+6,'ABC'[j],'white',19)).join(''));
+  text('rankRead',`Rank = 2^(${bits[i]} + ${bits[(i+2)%3]}) = ${2**cross}`);
+  const ceiling=sum-Math.max(...bits);
+  text('cutText',`Isolating ${'ABC'[i]} puts ${cross} bits across the cut. ${edges[internal].toUpperCase()} stays on one side. The tightest of the three cuts allows at most ${ceiling} shared bits. Passing all cuts does not guarantee a construction.`);
+}
+cutButtons.forEach((b,i)=>b.onclick=()=>cut(i));
+bind(edges,()=>cut(isolate));
+demo('cycleCuts',5400,t=>{
+  const i=Math.min(2,Math.floor(3*t));
+  if (isolate!==i) cut(i);
+});
+
+// 6. Compare the diagonal's value with a certified upper bound for U.
+const scores=bind(['d'],()=>{
+  const d=num('d'),y=1.5*Math.log2(d),u=Math.log2(d-1)+1.5*Math.log2(3);
+  text('sameRank',`Rank at each cut: ${d} for both tensors`);
+  for (const [name,value] of [['Y',y],['U',u]]) {
+    $('bar'+name).style.width=(100*value/14)+'%';
+    text('score'+name,value.toFixed(3));
+  }
+  text('gap',y>u?`Certified gap ≥ ${(Math.floor((y-u)*1000)/1000).toFixed(3)}`:'No gap certified by this bound');
+  text('gapText',y>u?'Even the upper bound on U lies below Y. No local restriction can turn U into Y.':'An upper bound above the target is inconclusive. It doesn’t tell us whether the conversion is possible.');
+});
+$('smallD').onclick=()=>{$('d').value=3;scores();};
+sweep('grow','d',scores,2,512,5500);
+
+// 7–8. Work with exact integer multiples and powers of two in the controls.
+function valuation(n) {
+  let v=0;
+  while (n && n%2===0) {n/=2; v++;}
+  return v;
+}
+const sizes=bind(['integer'],()=>{
+  const n=num('integer'),v=valuation(n),odd=n/2**v;
+  html('binary',`${odd.toString(2)}<span class="hot">${'0'.repeat(v)}</span><sub>2</sub>`);
+  html('factor',`${n} = 2<sup>${v}</sup> × ${odd}`);
+  text('ordinary',n);
+  text('adic',v?'1/'+2**v:'1');
+  text('sizeText',v?`The ${v} trailing zero${v>1?'s show':' shows'} that ${n} is divisible by ${2**v}, but not by ${2**(v+1)}.`:'The last bit is 1. This number is odd, so it has no factors of 2.');
+  $('double').disabled=n*2>1025;
+  $('addOne').disabled=n>=1025;
+});
+function setInteger(n) {$('integer').value=n;sizes();}
+$('double').onclick=()=>setInteger(2*num('integer'));
+$('addOne').onclick=()=>setInteger(1+num('integer'));
+demo('powers',6600,t=>{
+  const n=2**Math.min(10,Math.floor(11*t));
+  if (n!==num('integer')) setInteger(n);
+});
+bind(['q','b','turns'],()=>{
+  const q=num('q'),b=num('b'),g=num('turns')*2**q,l=2**(-b),z=1-g-l;
+  html('split',`1 = <span class="blue">${z}</span> <span class="hot">${g<0?'−':'+'} ${Math.abs(g)}</span> + ${l}`);
+  text('splitInfo',`G = ${num('turns')} × ${2**q}   ·   L = 1/${2**b}   ·   b/q ≈ ${fixed(b/q)}`);
+  text('splitText',`Here L is exactly one step on the dyadic grid. Changing the number of turns shifts Z by whole multiples of ${2**q}, without changing L. This tests one entry, not a network cost.`);
+});
+const shifts=[-1,1,0,1];
+function determinant() {
+  const values=shifts.map((v,i)=>8*v+Number(i===0||i===3));
+  const [a,b,c,d]=values,det=a*d-b*c;
+  html('matrixZ',values.map(n=>`<span class="tile">${n}</span>`).join(''));
+  text('det',det);
+  text('moddet',`Remainder ${((det%8)+8)%8} modulo 8`);
+  text('detWork',`(${a})(${d}) − (${b})(${c}) = ${det}`);
+}
+all('#edits button').slice(0,4).forEach((button,i)=>button.onclick=()=>{
+  shifts[i]=shifts[i]===2?-2:shifts[i]+1;
+  determinant();
+});
+$('restore').onclick=()=>{shifts.fill(0);determinant();};
+determinant();
+
+// 9. Theorem 1.1 with D=8^n, diameter 1, Δ=3/2, b=1, q=n, ε=1/n.
+let exponential=false;
+function triangleBound(n) {
+  const t=Math.log2(1+3/n)+1/(n+1);
+  const loss=(3*t+1.5*Math.log2(3)/n)/(1-t);
+  const surcharge=1.5*(exponential?1:Math.log2(n)/n);
+  return {loss,surcharge,price:Math.max(0,1.5-loss-surcharge)};
+}
+const showBound=bind(['power'],()=>{
+  const p=num('power'),n=2**p,{loss,surcharge,price}=triangleBound(n);
+  pressed($('exponential'),exponential);
+  pressed($('linear'),!exponential);
+  const X=i=>48+30*(i-3),Y=v=>190-104*v;
+  const points=sequence(14,i=>`${X(i+3)},${Y(triangleBound(2**(i+3)).price)} `);
+  html('plot', [0,.5,1,1.5].map(v=>
+    line([48,Y(v)],[450,Y(v)],v===1.5?'stroke="#c6481e" stroke-dasharray="5 4"':'stroke="#c6d3eb"')+
+    label(24,Y(v)+5,v,'#46566e',14)).join('')+
+    [3,6,9,12,16].map(i=>label(X(i),212,2**i,'#46566e',14)).join('')+
+    label(120,20,'Cost per copy','#435677',14)+label(244,234,'Number of copies','#435677',13)+
+    `<polyline points="${points}" fill="none" stroke="#234fc6" stroke-width="3"/>`+
+    line([X(p),Y(price)],[X(p),190],'stroke="#234fc6" stroke-dasharray="4 4"')+
+    `<circle cx="${X(p)}" cy="${Y(price)}" r="6" fill="#dc4f21" stroke="white" stroke-width="2"/>`);
+  text('copies',n.toLocaleString('en-US'));
+  text('guarantee',price.toFixed(4));
+  text('boundText',`Per copy, subtract ${loss.toFixed(4)} for the two errors and ${surcharge.toFixed(4)} for addition. `+
+    (exponential?'The addition penalty alone consumes the whole price.':price===0?'At this size the estimate only guarantees zero. Try more copies.':'Both deductions shrink towards zero as n grows.'));
+});
+$('linear').onclick=()=>{exponential=false;showBound();};
+$('exponential').onclick=()=>{exponential=true;showBound();};
+sweep('scale','power',showBound,3,16,6000);
+const box=bind(['side'],()=>{
+  const k=num('side'),step=184/k;
+  html('box','<rect x="38" y="18" width="184" height="184" fill="#dae6ff"/>'+
+    `<g stroke="#6e91dd">${sequence(k-1,i=>{
+      const d=step*(i+1);
+      return line([38+d,18],[38+d,202])+line([38,18+d],[222,18+d]);
+    })}</g><g stroke="#dc4f21" stroke-width="4">${sequence(k,i=>{
+      const s=i*step+1,e=(i+1)*step-1;
+      return line([38+s,18],[38+e,18])+line([38+s,202],[38+e,202])+
+        line([38,18+s],[38,18+e])+line([222,18+s],[222,18+e]);
+    })}</g>`);
+  text('boxRead',`${4*k} exposed edges / ${k*k} tiles ≈ ${fixed(4/k)}`);
+});
+sweep('tile','side',box,1,32,5200);
+
+// 10. Vary the irrational part while the field trace remains fixed.
+const trace=bind(['rational','radical'],()=>{
+  const a=num('rational'),b=num('radical'),v=valuation(2*a);
+  text('minus',`${a} − ${b}√2 ≈ ${(a-b*Math.SQRT2).toFixed(3)}`);
+  text('plus',`${a} + ${b}√2 ≈ ${(a+b*Math.SQRT2).toFixed(3)}`);
+  text('sumTrace',`Trace = 2 × ${a} = ${2*a}`);
+  html('traceFactor',`${2*a} = 2<sup>${v}</sup> × ${2*a/2**v}`);
+});
+sweep('conjugate','radical',trace,0,24,6500);
+
+const quizzes = [
+  ['With three lists of four slots each, how many products survive if all use one shared index?',
+    ['4','12','64'],0,'Each of the four choices fixes all three slots. With independent choices there would be 4³ = 64 products.'],
+  ['What does the entry at 010 in the three-reader diagonal equal?',
+    ['1','0','10'],1,'The middle slot disagrees with the outer two. A diagonal tests equality, not the numerical value of the string.'],
+  ['B receives two independent labels, each with four choices. How many basis vectors does B see before and after the equality filter, counting surviving inputs?',
+    ['8 → 4','16 → 8','16 → 4'],2,'Before filtering there are 4 × 4 pairs. Only (0,0), (1,1), (2,2) and (3,3) survive.'],
+  ['Four readers sit at the corners of a unit square. A single shared label has eight values. What is its price?',
+    ['6','8','12'],0,'The band has length 4. Half of that is 2. Eight choices contribute 3 bits, giving 2 × 3 = 6.'],
+  ['AB has 2 bits, BC has 1 and CA has 3. What rank does the cut at A see?',
+    ['5','32','64'],1,'Five bits cross, so there are 2⁵ = 32 independent matching strings. The bit on BC is internal.'],
+  ['Every flattening of two tensors has the same rank as the corresponding flattening of the other. Does that guarantee a local conversion?',
+    ['Yes','No'],1,'For large d, U and Y match on cut ranks, but a geometric score forbids the conversion from U to Y.'],
+  ['Which integer is closest to 3 in the 2-adic distance?',
+    ['4','11','35'],2,'The differences are 1, 8 and 32. The last has five factors of two, giving the smallest distance, 1/32.'],
+  ['If a mixed determinant term uses multiples of 8 in one row and quarters in the other, what factor is guaranteed?',
+    ['2','4','8'],0,'Each product contains 8 × ¼ = 2 as a factor, and subtraction preserves that divisibility. This weaker estimate alone no longer beats 2.5.'],
+  ['Which saving does the triangle bound rule out for all sufficiently large n under its hypotheses?',
+    ['√n','0.001n','A constant 10'],1,'Dividing 0.001n by n leaves 0.001. The other two savings vanish per copy, so the asymptotic statement alone cannot exclude them.'],
+  ['Multiply every coefficient of a nonzero tensor by 1,000. What happens to its geometric spectral value?',
+    ['It rises','It falls','It stays fixed'],2,'Scale at one reader, then undo it there. Since neither local operation can increase the score, both must preserve it.']
+];
+for (const check of all('.check')) {
+  const i=Number(check.dataset.quiz);
+  const [question,answers,correct,why]=quizzes[i];
+  check.innerHTML=`<div class="micro">Check your understanding · ${pad(i+1)}</div>
+    <p id="question${i}">${question}</p>
+    <div role="group" aria-labelledby="question${i}" class="row">${answers.map(a=>`<button aria-pressed="false">${a}</button>`).join('')}</div>
+    <div role="status"></div>`;
+  const buttons=check.querySelectorAll('button'),status=check.querySelector('[role=status]');
+  buttons.forEach((button,j)=>button.onclick=()=>{
+    buttons.forEach(b=>pressed(b,b===button));
+    status.className=j===correct?'correct':'wrong';
+    status.textContent=(j===correct?'Correct. ':'Not quite. ')+why;
+    progress();
+  });
+}
+progress();
+</script>
+</body>
+</html>
