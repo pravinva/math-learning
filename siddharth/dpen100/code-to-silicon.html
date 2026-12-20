@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e13">
+<title>From code to silicon · Siddharth’s engineering lab</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#0a0e13; --panel:#11181f; --line:#28333c; --ink:#f2f6f8; --muted:#adbcc8;
+  --lime:#c0fa71; --blue:#82ccff; --violet:#c0adff; --amber:#ffbf76;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+a,button,summary,input{touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+button,summary{cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+::selection{background:var(--lime);color:var(--bg)}
+svg{display:block;max-width:100%}
+svg text{font-family:var(--mono);fill:currentColor}
+.icon{display:inline-block;width:19px;height:19px;vertical-align:middle;flex:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none}
+.wrap{width:min(1152px,90%);margin:auto}
+.row,header,.controls,.cta,.pill,.primary,.key,.chapter-head,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header{height:80px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:680;letter-spacing:-.6px}
+.brand .icon{height:31px;width:31px;color:var(--lime);stroke-width:1.45}
+.course{border-left:1px solid #38424a;padding-left:18px;margin-left:6px;color:var(--muted);font:13px var(--mono);letter-spacing:.06em}
+.back{font-size:14px;color:var(--muted)}
+.back:hover,footer a:hover{color:var(--lime)}
+.back svg{margin-right:5px;width:16px}
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:46% 54%;align-items:center;min-height:clamp(520px,43vw,615px)}
+.intro{padding:56px 0 66px;position:relative;z-index:1;pointer-events:none}
+.intro a{pointer-events:auto}
+.eyebrow,.tag,.kicker{font:600 12px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--lime)}
+.eyebrow,.kicker{display:flex;align-items:center;gap:12px}
+.eyebrow:before,.kicker:before{content:"";width:28px;height:2px;background:currentColor}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(70px,7.6vw,106px);font-weight:680;letter-spacing:-.075em;line-height:.98;margin:24px 0}
+em{color:var(--lime);font-style:normal}
+p,li{color:var(--muted)}
+strong,b{color:var(--ink)}
+.intro p{font-size:clamp(17px,1.38vw,20px);line-height:1.55;max-width:455px;letter-spacing:-.02em}
+.cta{margin-top:32px;gap:24px}
+.primary,.pill,.square,.option,.choice{border-radius:9px;border:1px solid #38434d;justify-content:center;transition:background .2s,border-color .2s,color .2s}
+.primary{font-weight:650;background:var(--lime);color:#12200b;border-color:transparent;padding:13px 20px;gap:22px}
+.primary:hover{background:#d7ffa6}
+.plain{font-size:15px;display:flex;align-items:center;gap:9px;color:#dbe3ea}
+.plain:hover{color:var(--lime)}
+.art{width:125%;margin-left:-12%;position:relative;z-index:-1}
+.art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#193b334a,transparent 65%),radial-gradient(#39484c 1px,transparent 1.1px) 0 0/18px 18px;mask-image:radial-gradient(ellipse,#000,transparent 72%)}
+.art svg{position:relative;width:100%}
+.rail{position:sticky;top:0;z-index:5;background:#0d1218f7;border-block:1px solid var(--line);backdrop-filter:blur(16px)}
+.rail .wrap{display:flex;align-items:center;justify-content:space-between;gap:22px}
+nav{display:flex;flex:auto;justify-content:space-between;overflow:auto;scrollbar-width:none;gap:20px}
+nav a{flex:none;position:relative;font-size:14px;font-weight:550;color:var(--muted);padding:21px 0;display:flex;align-items:center;gap:8px}
+nav span{font:12px var(--mono);opacity:.7}
+nav a:hover,nav a[aria-current]{color:var(--lime)}
+nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:currentColor}
+.pill,.square{font-size:14px;padding:9px 14px;gap:8px;background:#151d25}
+.square{display:grid;place-items:center;padding:10px}
+.pill:hover,.option:hover,.square:hover,.choice:hover{border-color:var(--lime)}
+#motion{flex:none;margin-left:10px;font-size:13px;padding:7px 12px}
+#motion svg{color:var(--lime);width:16px}
+section{padding:76px 0;border-bottom:1px solid var(--line)}
+.chapter-head{align-items:flex-start;gap:24px;flex-wrap:nowrap;margin-bottom:30px}
+.number{font:500 18px var(--mono);color:var(--lime);border:1px solid #3e5232;background:#182219;padding:13px;border-radius:13px;margin-top:3px}
+h2{font-size:clamp(32px,3.5vw,46px);font-weight:620;line-height:1.12;letter-spacing:-.05em;margin-bottom:14px}
+.chapter-head p{font-size:18px;max-width:810px}
+h3{font-size:22px;line-height:1.24;letter-spacing:-.03em;margin-bottom:10px}
+.lab{border:1px solid #303c46;border-radius:20px;background:var(--panel);overflow:hidden}
+.toolbar,.tray,.explain,.readout,.race-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.toolbar,.tray{padding:18px 26px}
+.toolbar{border-bottom:1px solid var(--line)}
+.toolbar .tag,.tag.gray{color:var(--muted)}
+.tray,.explain{border-top:1px solid var(--line)}
+.tray{font-size:14px;color:var(--muted)}
+.tag{font-size:11.5px;display:block}
+.controls{gap:7px}
+.controls .pill{color:var(--lime);min-width:94px}
+.counter{font:13px var(--mono);color:var(--muted);margin-right:7px}
+.grid{background-color:#0d1319;background-image:radial-gradient(#25313b .85px,transparent 1px);background-size:16px 16px}
+.flow{display:flex;padding:42px 32px;align-items:stretch;gap:0}
+.node{flex:1;min-width:0;text-align:center;position:relative;display:flex;align-items:center;flex-direction:column;gap:12px;font-weight:600;font-size:15px;color:var(--muted)}
+.node .icon{height:34px;width:34px;stroke-width:1.45}
+.symbol{display:grid;place-items:center;width:80px;height:76px;background:#16212a;border:1px solid #354551;border-radius:16px;position:relative}
+.node:not(:last-child):after,.node:not(:last-child):before{content:"";position:absolute;top:37px;left:calc(50% + 40px);width:calc(100% - 80px);height:2px;background:#36434c}
+.node.past:before{background:#719b4f}
+.node.past:after{background:linear-gradient(90deg,transparent,var(--lime) 48%,white 50%,transparent 52%) 100%/210% 100%;animation:signal 1.5s linear infinite}
+.node:hover .symbol,.node.past .symbol{color:var(--lime);border-color:#53694a}
+.node[aria-pressed=true]{color:var(--lime)}
+.node[aria-pressed=true] .symbol{background:#203424;border-color:var(--lime);box-shadow:0 0 38px #a9ff591f,inset 0 0 16px #b6ff6912}
+.explain{padding:28px 32px;display:grid;grid-template-columns:1fr 1fr;gap:32px;min-height:206px}
+.explain .tag,.aside .tag,.note .tag{margin-bottom:10px}
+code,.code{font-family:var(--mono);color:var(--blue)}
+.code{font-size:clamp(14px,1.4vw,19px);background:#090f15;border:1px solid var(--line);padding:22px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.blue{color:var(--blue)}.amber{color:var(--amber)}.violet{color:var(--violet)}.green{color:var(--lime)}
+.note,details{padding:20px 24px;margin-top:18px;border-radius:12px;background:#111820}
+.note{border-left:3px solid var(--blue);color:var(--muted)}
+summary{font-weight:600}
+summary::marker{color:var(--lime)}
+details p{margin-top:12px;max-width:930px}
+.bits{display:flex;gap:7px;padding:36px 28px}
+.field{flex:var(--n);color:var(--c);min-width:0}
+.field span{display:block;font:13px var(--mono)}
+.field b{display:block;font:500 clamp(16px,1.75vw,23px) var(--mono);color:inherit;letter-spacing:.08em;background:color-mix(in srgb,currentColor 8%,#0b1118);padding:18px 0;border:1px solid transparent;border-radius:8px;margin:10px 0}
+.field[aria-pressed=true] b,.field:hover b{border-color:currentColor;background:color-mix(in srgb,currentColor 18%,#0b1118)}
+.readout{padding:24px 30px;justify-content:start;flex-wrap:nowrap;min-height:112px;border-top:1px solid var(--line)}
+.readout b{flex:0 0 23%}
+.split{display:grid;grid-template-columns:1.4fr 1fr;align-items:stretch}
+.scene{display:grid;align-content:center}
+.scene svg{width:100%}
+.aside{padding:32px;border-left:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.aside .code{margin-top:16px;font-size:16px}
+.sliders{display:flex;align-items:center;gap:32px;padding:20px 26px;border-bottom:1px solid var(--line)}
+.sliders label{flex:1;display:flex;align-items:center;gap:12px;min-width:0;font:15px var(--mono)}
+input[type=range]{width:100%;min-width:45px;accent-color:var(--blue);cursor:pointer}
+#b{accent-color:var(--amber)}
+output{width:2ch;flex:none}
+.unit rect{fill:#14202a;stroke:#384752;stroke-width:1.5}
+.unit.active rect{stroke:var(--lime);fill:#203322}
+.unit.active text,.unit.active{color:var(--lime)}
+.wire,.pulse{stroke:#384854;stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.pulse{stroke:var(--lime);stroke-dasharray:7 13;animation:travel .8s linear infinite}
+.stages{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
+.stages button,.option{font-size:14px;padding:7px 12px;border:1px solid #384752;border-radius:8px}
+.stages [aria-pressed=true],.option[aria-pressed=true]{color:var(--lime);border-color:#719c4a;background:#213022}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.pair .lab{padding:26px}
+.pair .tag{margin-bottom:10px}
+.column-grid{display:grid;grid-template-columns:1.6fr repeat(5,1fr);gap:6px;text-align:center;padding:34px 24px;font:500 21px/1.45 var(--mono)}
+.column-grid>*{padding:6px 0;border-radius:6px}
+.column-grid small{font-size:13px;color:var(--muted);text-align:left;align-self:center}
+.column-grid .hot{background:#263b2a;box-shadow:inset 0 0 0 1px #7fb852}
+.column-grid .sum{border-top:1px solid #597080;border-radius:0;color:var(--lime)}
+.column-grid .faint{color:#647483}
+.column-grid button{font-size:13px;color:var(--muted);border:1px solid #374952}
+.column-grid button:hover{color:var(--lime)}
+.switcher{margin:18px 0;display:flex;gap:10px}
+.switcher button{flex:auto}
+.race{padding:26px}
+.race-head{margin-bottom:20px}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:42px}
+.workers{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:18px 0}
+.worker{height:24px;border-radius:4px;border:1px solid #334553;background:#18232d;position:relative;overflow:hidden}
+.worker.busy{background:var(--lane);border-color:var(--lane);box-shadow:0 0 16px color-mix(in srgb,var(--lane) 18%,transparent)}
+.worker.busy:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,#ffffffbb,transparent);animation:sweep .85s linear infinite}
+.meter{height:5px;border-radius:3px;background:#283745;overflow:hidden;margin:12px 0}
+.meter i{display:block;height:100%;background:var(--lane);transition:width .35s}
+.race .tag{color:var(--lane)}
+.lane small{color:var(--muted);font:13px var(--mono)}
+.quiz{padding:32px}
+.quiz h3{margin-top:20px}
+.choices{display:grid;gap:10px;margin:22px 0}
+.choice{text-align:left;padding:14px 18px;display:flex;align-items:baseline;gap:14px;justify-content:start}
+.choice span{font:14px var(--mono);color:var(--muted)}
+.choice.right{background:#203224;border-color:var(--lime)}
+.choice.wrong{background:#34241e;border-color:var(--amber)}
+.choice:disabled{cursor:default;opacity:1}
+.quiz .primary{margin-top:20px;padding:10px 18px}
+[hidden]{display:none!important}
+footer{padding:34px 0 56px;font-size:14px;color:var(--muted)}
+@keyframes signal{to{background-position:0}}
+@keyframes travel{to{stroke-dashoffset:-40}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes packet{to{stroke-dashoffset:-510}}
+@keyframes glint{50%{opacity:.35}}
+.packet{stroke-dasharray:3 14 36 457;animation:packet 4s linear infinite}
+.glint{animation:glint 2.7s ease-in-out infinite}
+.paused *,.paused *:after{animation-play-state:paused!important;transition:none!important}
+html:has(.paused){scroll-behavior:auto}
+@media(max-width:980px){
+  .wrap{width:92%}.hero .wrap{grid-template-columns:50% 50%;min-height:auto}
+  .art{width:134%;margin-left:-16%}.intro p{max-width:95%}
+  .aside{padding:22px}.split{grid-template-columns:1.2fr 1fr}
+  .rail .wrap{gap:10px}nav{gap:18px}nav a{font-size:13px}nav span{display:none}
+  .flow{padding:30px 10px}.node{font-size:13px}.explain{padding:24px}
+  .sliders{flex-wrap:wrap;gap:16px}.sliders .tag{width:100%}
+}
+@media(max-width:760px){
+  header{height:65px}.brand{font-size:16px;gap:8px}.brand .icon{width:26px}.course{display:none}
+  .hero .wrap,.split,.pair,.explain,.lanes{grid-template-columns:1fr}
+  .intro{padding:44px 0 0}.intro p{max-width:510px;font-size:17px}
+  h1{font-size:clamp(61px,14vw,86px);margin:17px 0 20px}
+  .cta{gap:18px;margin-top:24px}.primary{gap:10px;padding:11px 15px}.plain{font-size:14px}
+  .art{width:min(114%,560px);justify-self:center;margin:-2% 0 -1%}
+  .eyebrow{font-size:11px}
+  #motion{padding:9px;margin:0}#motion span{display:none}
+  nav a{padding:16px 0}.rail nav{mask-image:linear-gradient(90deg,black 93%,transparent);padding-right:24px}
+  section{padding:48px 0}.chapter-head{gap:13px;margin-bottom:20px}
+  .number{font-size:14px;padding:8px;border-radius:9px}.chapter-head p{font-size:16px;margin-left:-48px}
+  .toolbar,.tray,.readout,.quiz,.pair .lab,.race,.note,details{padding:18px}
+  .toolbar{gap:12px}.toolbar .tag{font-size:10.5px}
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 0;padding:23px 10px}
+  .node{gap:6px}.symbol{width:56px;height:53px;border-radius:12px}.node .icon{width:26px;height:26px}
+  .node:not(:last-child):before,.node:not(:last-child):after{top:26px;left:calc(50% + 28px);width:calc(100% - 56px)}
+  .node:nth-child(3):before,.node:nth-child(3):after{display:none}
+  .explain{padding:20px;gap:18px}.code{padding:16px}.bits{display:grid;grid-template-columns:repeat(3,1fr);padding:18px;gap:14px 6px}
+  .field b{padding:11px 0;margin:5px 0;font-size:15px;letter-spacing:0}.field span{font-size:12px}
+  .readout{display:block}.readout b{display:block;margin-bottom:8px}
+  .aside{border-left:none;border-top:1px solid var(--line);padding:20px}
+  .scene svg{max-height:390px}.column-grid{padding:22px 12px;font-size:18px;gap:4px}
+  .sliders{padding:18px}.sliders label{flex:1 1 100%}.lanes{gap:26px}.workers{margin:12px 0}
+  .worker{height:18px}.controls{gap:5px}.counter{margin-right:3px}.option{padding:7px 9px;font-size:13px}
+}
+@media(max-width:380px){.back{font-size:12px}.cta{gap:12px;font-size:14px}.plain{font-size:13px}.toolbar{padding:14px}.node{font-size:12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="compiler" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="asm" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 9l3 3-3 3m7 0h4"/></symbol>
+  <symbol id="binary" viewBox="0 0 24 24"><path d="M5 5l2-1v6m-2 0h4m6 5 2-1v6m-2 0h4"/><rect x="14" y="4" width="5" height="6" rx="2"/><rect x="5" y="14" width="5" height="6" rx="2"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M10 8l3-3a5 5 0 0 1 7 7l-3 3m-3 1-3 3a5 5 0 0 1-7-7l3-3m1 8 9-9"/></symbol>
+  <symbol id="memory" viewBox="0 0 24 24"><path d="M2 6h20v12H2zM6 10v4m4-4v4m4-4v4m4-4v4M6 18v3m4-3v3m4-3v3m4-3v3"/></symbol>
+  <symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+</svg>
+<header class="wrap" id="top">
+  <a class="brand" href="#top"><svg class="icon"><use href="#chip"/></svg>Silicon Lab <span class="course">DPEN100</span></a>
+  <a class="back" href="index.html"><svg class="icon" style="transform:rotate(180deg)"><use href="#arrow"/></svg>Course home</a>
+</header>
+<div class="hero">
+  <div class="wrap">
+    <div class="intro">
+      <div class="eyebrow">Siddharth’s engineering lab</div>
+      <h1>From code<br>to <em>silicon.</em></h1>
+      <p>How does a computer add 5 + 3? Follow one line of code through a processor, all the way down to the transistors that switch on and off.</p>
+      <div class="cta">
+        <a class="primary" href="#translate">Start the trace <svg class="icon" style="transform:rotate(90deg)"><use href="#arrow"/></svg></a>
+        <a class="plain" href="#compare">CPU or GPU? <svg class="icon" style="transform:rotate(-45deg)"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="art">
+      <svg id="silicon" viewBox="0 0 760 550" role="img" aria-label="Isometric illustration of a processor die, its exposed cores, cache and glowing signal lines">
+        <defs>
+          <linearGradient id="board" x2="1" y2="1"><stop stop-color="#41565c"/><stop offset=".32" stop-color="#0e222b"/><stop offset=".73" stop-color="#142f36"/><stop offset="1" stop-color="#55746f"/></linearGradient>
+          <linearGradient id="edge"><stop stop-color="#465b64"/><stop offset=".12" stop-color="#21343d"/><stop offset=".49" stop-color="#34484e"/><stop offset=".505" stop-color="#182931"/><stop offset=".93" stop-color="#0c171f"/><stop offset="1" stop-color="#34424a"/></linearGradient>
+          <linearGradient id="glass" x2=".92" y2=".85"><stop stop-color="#9affcf" stop-opacity=".26"/><stop offset=".44" stop-color="#85d1bc" stop-opacity=".03"/><stop offset="1" stop-color="#cbff93" stop-opacity=".21"/></linearGradient>
+          <radialGradient id="light"><stop stop-color="#bfff67" stop-opacity=".52"/><stop offset="1" stop-color="#88fc63" stop-opacity="0"/></radialGradient>
+          <pattern id="cells" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 1h5v5H1z" fill="#b8f771" fill-opacity=".45"/></pattern>
+          <pattern id="fins" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h5" stroke="#91e0cd" opacity=".6"/></pattern>
+          <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+          <radialGradient id="fade"><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
+          <mask id="mist"><ellipse cx="380" cy="275" rx="385" ry="280" fill="url(#fade)"/></mask>
+        </defs>
+        <g id="isometric"></g>
+      </svg>
+    </div>
+  </div>
+</div>
+<div class="rail">
+  <div class="wrap">
+    <nav aria-label="Chapters">
+      <a href="#translate" aria-current="location"><span>01</span>Translation</a>
+      <a href="#decode"><span>02</span>Binary</a>
+      <a href="#execute"><span>03</span>Inside the CPU</a>
+      <a href="#logic"><span>04</span>Transistors</a>
+      <a href="#devices"><span>05</span>Drivers</a>
+      <a href="#compare"><span>06</span>CPU vs GPU</a>
+      <a href="#quiz"><span>07</span>Quiz</a>
+    </nav>
+    <button class="pill" id="motion" aria-label="Pause all motion"></button>
+  </div>
+</div>
+<main class="wrap">
+<section id="translate">
+  <div class="chapter-head"><span class="number">01</span><div>
+    <h2>Who translates your code?</h2>
+    <p>You write <code>a + b</code>. A processor needs a pattern of bits that selects a circuit. Let’s follow a small C function built for a <strong>32-bit RISC-V</strong> processor.</p>
+  </div></div>
+  <div class="lab" id="build">
+    <div class="toolbar"><span class="tag">Trace 01 &nbsp; / &nbsp; Build &amp; load</span><div class="controls"></div></div>
+    <div class="grid flow"></div>
+    <div class="explain" aria-live="polite"><div><span class="tag"></span><h3></h3><p></p></div><div class="code"></div></div>
+  </div>
+  <div class="note"><strong>Why RISC-V?</strong> Its instruction set architecture (ISA) is a public rulebook for what each bit pattern means. An Arm or x86 processor uses a different rulebook. The same C source can be compiled for all three, but the resulting instructions usually differ.</div>
+  <details><summary>What happens when I press Run in MATLAB or Python?</summary>
+    <p>In MATLAB, <code>total = a + b;</code> can mean one addition or a whole array of them. The execution engine can compile code as it runs (just-in-time, or JIT) and use optimised native libraries. MATLAB numbers normally default to double-precision floating point, not the unsigned integers used here.</p>
+    <p>CPython usually compiles source into bytecode. Its interpreter runs native instructions to read each bytecode operation and work with Python objects. An array library may hand a large chunk of work to compiled code. Either way, a processor eventually runs machine instructions.</p>
+    <p>Even in C, the compiler might calculate <code>5 + 3</code> before the program runs. We use two inputs whose values arrive at runtime so you can see the addition itself.</p>
+  </details>
+</section>
+<section id="decode">
+  <div class="chapter-head"><span class="number">02</span><div>
+    <h2>Read a real instruction.</h2>
+    <p>Machine code <strong>is already binary</strong>. Assembly gives the bits readable names. Hexadecimal is a shorter way to print them: each hex digit stands for four bits. Select any field below.</p>
+  </div></div>
+  <div class="lab">
+    <div class="toolbar"><code><em>add</em> <span class="violet">x10</span>, x10, <span class="amber">x11</span></code><span class="tag">RV32I &nbsp; / &nbsp; 32 bits &nbsp; / &nbsp; 0x00B50533</span></div>
+    <div class="grid bits" id="fields"></div>
+    <div class="readout" aria-live="polite"><b id="fieldName"></b><p id="meaning"></p></div>
+    <div class="tray"><span>Most significant bit first · bit 31 → bit 0</span><span>In little-endian memory: <code>33 05 B5 00</code></span></div>
+  </div>
+  <div class="pair">
+    <div class="lab"><span class="tag blue">Instruction · what to do</span><h3>Read x10 and x11. Write x10.</h3><p>A register is a small, fast storage location in the CPU. The field <code>01010</code> names register number 10, not the value inside it. The destination can reuse an input because the old value is read first.</p></div>
+    <div class="lab"><span class="tag amber">Data · what to work on</span><h3>5 is 0101. 3 is 0011.</h3><p>From right to left, each bit is worth 1, 2, 4, 8 and so on. For 5, switch on the 4 and 1 positions. For 3, switch on 2 and 1. Here we hide the leading zeros of each 32-bit value.</p></div>
+  </div>
+</section>
+<section id="execute">
+  <div class="chapter-head"><span class="number">03</span><div>
+    <h2>Watch the CPU run ADD.</h2>
+    <p>The central processing unit (CPU) follows instructions in memory. Change the inputs, then step through one instruction. Watch what changes in <code>x10</code> and what stays the same.</p>
+  </div></div>
+  <div class="lab" id="cpu">
+    <div class="toolbar"><span class="tag">Trace 02 &nbsp; / &nbsp; CPU datapath</span><div class="controls"></div></div>
+    <div class="sliders">
+      <span class="tag">Inputs · 0 – 15</span>
+      <label class="blue">a <input type="range" min="0" max="15" id="a" value="5"><output for="a">5</output></label>
+      <label class="amber">b <input type="range" min="0" max="15" id="b" value="3"><output for="b">3</output></label>
+    </div>
+    <div class="split">
+      <div class="grid scene">
+        <svg viewBox="0 0 560 380" role="img" aria-label="Instruction fetch, decoder, two source registers, arithmetic unit and write-back path">
+          <g id="cpuPaths"></g>
+          <g text-anchor="middle" font-size="17">
+            <g class="unit" data-at="0"><rect x="24" y="29" width="112" height="70" rx="10"/><text x="80" y="57">PC</text><text x="80" y="82" class="blue">0x1000</text></g>
+            <g class="unit" data-at="0"><rect x="185" y="29" width="180" height="70" rx="10"/><text x="275" y="57">I-cache</text><text x="275" y="82" class="blue">0x00B50533</text></g>
+            <g class="unit" data-at="1"><rect x="413" y="29" width="123" height="70" rx="10"/><text x="474" y="57">Decoder</text><text x="474" y="82" class="green">ADD</text></g>
+            <g class="unit" data-at="2 4"><rect x="50" y="157" width="164" height="66" rx="10"/><text x="132" y="184" id="regA" class="blue"></text><text x="132" y="207" id="bitsA"></text></g>
+            <g class="unit" data-at="2"><rect x="50" y="254" width="164" height="66" rx="10"/><text x="132" y="281" id="regB" class="amber"></text><text x="132" y="304" id="bitsB"></text></g>
+            <g class="unit" data-at="3"><rect x="318" y="180" width="173" height="117" rx="14"/><text x="405" y="212">ALU · ADD</text><text x="405" y="244" class="green" id="calc"></text><text x="405" y="272" id="calcBits"></text></g>
+            <text x="340" y="346" font-size="14" class="green">WRITE BACK</text>
+          </g>
+        </svg>
+      </div>
+      <div class="aside" aria-live="polite">
+        <span class="tag" id="cpuStep"></span><h3 id="cpuTitle"></h3><p id="cpuText"></p>
+        <div class="stages" id="cpuStages"></div>
+      </div>
+    </div>
+    <div class="tray">One logical sequence, not a cycle count. Modern CPUs often overlap the steps of several instructions.</div>
+  </div>
+  <details><summary>How did the numbers get into registers? Where do RAM and cache fit?</summary>
+    <p>In our example the calling code puts two integer arguments into x10 and x11, as specified by the RISC-V calling convention. The values could come from earlier calculations or from <strong>load</strong> instructions that read memory. A <strong>store</strong> instruction can copy the result back to memory. ADD itself does neither.</p>
+    <p><strong>Registers → cache → RAM → storage.</strong> Registers hold the values in use. Small fast caches keep copies of recently used instructions and data. On a cache miss the processor checks deeper levels and may have to wait for main memory (RAM). The operating system can bring missing program pages into RAM from persistent storage, such as an SSD.</p>
+    <p>The PC is the program counter. This 4-byte ADD at address <code>0x1000</code> falls through to <code>0x1004</code>. A return instruction can then redirect the PC to the caller, which expects the result in x10.</p>
+  </details>
+</section>
+<section id="logic">
+  <div class="chapter-head"><span class="number">04</span><div>
+    <h2>Zoom in to the switches.</h2>
+    <p>The ALU’s adder is a network of logic gates. First follow the carry through four columns. Then look inside a gate to see how voltages make a bit.</p>
+  </div></div>
+  <div class="lab" id="adder">
+    <div class="toolbar"><span class="tag" id="addLabel"></span><div class="controls"></div></div>
+    <div class="split">
+      <div class="grid scene"><div class="column-grid" id="columns"></div></div>
+      <div class="aside" aria-live="polite"><span class="tag" id="place"></span><h3 id="addition"></h3><p id="carry"></p><div class="code" id="result"></div></div>
+    </div>
+    <div class="tray"><span>Read right to left. A fifth column catches the final carry.</span><a class="green" href="#execute">Change inputs ↑</a></div>
+  </div>
+  <details><summary>How do logic gates build a full adder?</summary>
+    <p>A full adder takes three one-bit inputs: A, B and the incoming carry C. <strong>XOR</strong> gives 1 for two different bits, <strong>AND</strong> gives 1 if both are 1, and <strong>OR</strong> gives 1 if either or both are 1.</p>
+    <p><code>Sum = (A XOR B) XOR C</code><br><code>Carry = (A AND B) OR (C AND (A XOR B))</code></p>
+    <p>Try A = 1, B = 1 and C = 0. The sum wire goes low and the carry wire goes high: binary 10. Connecting each carry to the next column makes a ripple-carry adder. Real processors can use faster designs that compute several carries in parallel.</p>
+  </details>
+  <div class="lab" style="margin-top:20px">
+    <div class="toolbar"><span class="tag">Transistor microscope &nbsp; / &nbsp; CMOS inverter</span><span class="green" id="invertEquation"></span></div>
+    <div class="split">
+      <div class="grid scene">
+        <svg viewBox="0 0 530 340" role="img" aria-label="Simplified CMOS NOT gate. Two switches connect the output to either the supply or ground.">
+          <g class="wire"><path d="M265 50h70m-35 0v39m0 42v78m0 42v34m-28 0h56m-47 8h38m-29 8h20M300 170h114"/><path d="M85 170H160V110H230M160 170v60h70" stroke="#82ccff"/></g>
+          <g font-size="16"><text x="300" y="33" text-anchor="middle">SUPPLY · HIGH</text><text x="300" y="327" text-anchor="middle">GROUND · LOW</text>
+            <text x="32" y="148" class="blue">INPUT</text><text x="408" y="148">OUTPUT</text>
+            <text x="346" y="102">pMOS</text><text x="346" y="123" id="pState"></text>
+            <text x="346" y="222">nMOS</text><text x="346" y="243" id="nState"></text>
+          </g>
+          <g id="switches"></g>
+          <g font-size="21" text-anchor="middle">
+            <rect x="32" y="154" width="56" height="36" rx="8" stroke="#82ccff" fill="#14212f"/><text id="vin" x="60" y="179"></text>
+            <rect x="411" y="154" width="56" height="36" rx="8" stroke="#c0fa71" fill="#213022"/><text id="vout" x="439" y="179"></text>
+          </g>
+        </svg>
+      </div>
+      <div class="aside"><h3>Flip the input voltage.</h3>
+        <p>A transistor acts like a voltage-controlled switch. Here the same input controls two complementary switches. This NOT gate produces the opposite bit.</p>
+        <div class="switcher"><button class="option" aria-pressed="true">0 · Low</button><button class="option" aria-pressed="false">1 · High</button></div>
+        <p id="switchText" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="tray">Switch model · Highlight shows the selected connection, not a continuous current through both transistors.</div>
+  </div>
+  <div class="note"><strong>What makes the answer stay put?</strong> Wires carry voltage ranges that circuits interpret as 0 and 1. Gates with feedback can hold a state. In a simple register, a row of flip-flops captures bits on a clock edge when writing is enabled. That’s how a fleeting calculation becomes a value the next instruction can read.</div>
+</section>
+<section id="devices">
+  <div class="chapter-head"><span class="number">05</span><div>
+    <h2>How does the answer reach a screen?</h2>
+    <p>Arithmetic needs no device driver. But showing a number in a window involves software that knows how to talk to display hardware. Follow one typical desktop path.</p>
+  </div></div>
+  <div class="lab" id="display">
+    <div class="toolbar"><span class="tag">Trace 04 &nbsp; / &nbsp; Output to pixels</span><div class="controls"></div></div>
+    <div class="grid flow"></div>
+    <div class="explain" aria-live="polite"><div><span class="tag"></span><h3></h3><p></p></div><div class="code"></div></div>
+  </div>
+  <details><summary>Is a device driver hardware or software?</summary>
+    <p>A <strong>device driver</strong> is software, often split between user space and the operating system kernel. It sets up buffers, sends commands and handles completion. A device can transfer blocks of data using direct memory access (DMA) and signal completion with an interrupt.</p>
+    <p>A <strong>device register</strong> is a control or status location exposed by hardware. A driver may write to it to notify the device about queued commands. That’s different from the CPU’s general-purpose x10 register. And an electrical driver circuit that boosts a signal is another use of the word “driver”.</p>
+  </details>
+</section>
+<section id="compare">
+  <div class="chapter-head"><span class="number">06</span><div>
+    <h2>Would a GPU be faster?</h2>
+    <p>Ask two questions: <strong>How many jobs can run independently?</strong> And <strong>where is the data?</strong> Try the same work on two simplified processors. Each lit block is a busy lane.</p>
+  </div></div>
+  <div class="lab" id="race">
+    <div class="toolbar"><span class="tag">Workload simulator</span><div class="controls"></div></div>
+    <div class="race grid">
+      <div class="race-head" id="scenarios"></div>
+      <div class="lanes">
+        <div class="lane" style="--lane:var(--blue)">
+          <span class="tag">CPU · 4 fast lanes</span><div class="workers"></div><div class="meter"><i></i></div><small></small>
+        </div>
+        <div class="lane" style="--lane:var(--lime)">
+          <span class="tag">GPU · 32 parallel lanes</span><div class="workers"></div><div class="meter"><i></i></div><small></small>
+        </div>
+      </div>
+    </div>
+    <div class="readout"><b id="pick"></b><p id="reason"></p></div>
+    <div class="tray">Illustration, not a benchmark. CPU: 1 tick per batch. GPU: 2 ticks per batch plus launch and any data transfers. A dependency chain can use only one lane.</div>
+  </div>
+  <div class="pair">
+    <div class="lab"><span class="tag blue">CPU · low latency</span><h3>One truck’s next move</h3><p>If a truck has to wait for a loader, that delay changes its next departure time. Each decision depends on the last. A CPU’s fast cores, caches and branch prediction suit this kind of control flow.</p></div>
+    <div class="lab"><span class="tag green">GPU · high throughput</span><h3>A million independent routes</h3><p>A graphics processing unit (GPU) runs many threads in groups. Applying the same formula to large arrays can keep its lanes busy. Different branches within a group or scattered memory accesses can waste that advantage.</p></div>
+  </div>
+  <details><summary>How do I actually choose a processor in MATLAB?</summary>
+    <p>Normal numeric arrays usually run on the CPU. A program or library has to request GPU work; a GPU doesn’t automatically take over a slow loop. With Parallel Computing Toolbox and a supported GPU, try this example for many independent haul times:</p>
+    <div class="code" style="margin-top:16px">distance = single(1:1000000);    % metres
+speed = single(10);              % metres per second
+tCPU = distance ./ speed;
+
+d = gpuArray(distance);          % copy to GPU
+tGPU = d ./ speed;               % GPU array operation
+t = gather(tGPU);                % bring seconds back
+assert(isequal(tCPU,t))</div>
+    <p>The CPU runs the host program. The GPU runtime and driver queue a small parallel program (a <strong>kernel</strong>) for the GPU. A single division per element may not repay the transfer cost. Keep intermediate arrays on the GPU across multiple operations when possible.</p>
+    <p>Check that the data and temporary arrays fit in device memory and that your operations and precision are supported. Compare <code>timeit</code> for CPU work with <code>gputimeit</code> for GPU work, then time the whole pipeline including transfers and waiting for completion. Choose the faster end-to-end path for your actual problem.</p>
+  </details>
+</section>
+<section id="quiz">
+  <div class="chapter-head"><span class="number">07</span><div>
+    <h2>Can you trace it back?</h2><p>Siddharth, test your mental model. Each answer comes with an explanation.</p>
+  </div></div>
+  <div class="lab quiz">
+    <div class="row" style="justify-content:space-between"><span class="tag" id="questionNo"></span><span class="tag gray" id="score"></span></div>
+    <h3 id="question"></h3><div class="choices"></div><p id="feedback" aria-live="polite"></p>
+    <button class="primary" id="nextQuestion" hidden></button>
+  </div>
+</section>
+</main>
+<footer class="wrap"><a href="index.html">← DPEN100 · Engineering Computing</a><a href="#top">Back to top ↑</a></footer>
+<script>
+"use strict";
+const $ = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+const bits = (n, width = 4) => n.toString(2).padStart(width, "0");
+const repeat = (n, make) => Array.from({length:n}, (_,i) => make(i)).join("");
+
+// Draw the package in board coordinates. All four banks share the same pin pitch.
+function illustrate() {
+  const plane = y => `matrix(1 .53 -1 .53 380 ${y})`;
+  const bank = make => repeat(4, side => `<g transform="rotate(${90*side})">${make(side)}</g>`);
+  const tile = (r, fill, stroke, corner=3) =>
+    `<rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" rx="${corner}" fill="${fill}" stroke="${stroke}"/>`;
+  const slab = (y, r, height, face, rim) => {
+    const x=380-2*r, w=4*r, h=r*1.06;
+    return `<path d="M${x} ${y}v${height}l${w/2} ${h} ${w/2} -${h}v-${height}" fill="url(#edge)" stroke="#58716f"/>
+      <path d="M${x} ${y+height-3}l${w/2} ${h} ${w/2} -${h}" stroke="#0b161c" stroke-width="3" fill="none"/>
+      <g transform="${plane(y)}">${tile(r,face,rim)}</g>`;
+  };
+  const traces = bank(side => repeat(21, i => {
+    const x=(i-10)*10, bend=135+((i*17+side*3)%5)*11+Math.abs(x)*.35;
+    const offset=(i<10?-1:1)*(12+Math.abs(x)*.7);
+    const d=`M${x} 116V${bend}l${offset} ${Math.abs(offset)}v${78+(i*13)%110}`;
+    const bright=(i+side)%3===0;
+    return `<path d="${d}" stroke="${bright?'#568b60':'#29454b'}" stroke-width="${bright?1.35:.9}"/>
+      ${bright?`<path d="${d}" stroke="#c2ff87" stroke-width="2" class="packet" style="animation-delay:-${(i*1.3+side)%4}s;animation-direction:${side%2?'reverse':'normal'}"/>`:""}
+      <circle cx="${x}" cy="${bend}" r="${bright?2.4:1.6}" fill="${bright?'#98d575':'#597578'}"/>`;
+  }));
+  const pins = bank(() => repeat(24, i => `<g transform="translate(${i*9-103.5} 0)">
+    <path d="M0 108v15" stroke="#93b69d" stroke-width="4"/><path d="M-1 108v14" stroke="#d5f9b6"/>
+    <rect x="-2" y="126" width="4" height="4" fill="#78a797"/></g>`));
+  const cores = bank(side => `<g transform="translate(-81 -81)">
+    <rect width="78" height="47" rx="2" fill="#10291f" stroke="#91c974"/>
+    <rect x="3" y="3" width="43" height="41" fill="url(#cells)" stroke="#547b4a"/>
+    <rect x="50" y="3" width="25" height="41" fill="url(#fins)"/>
+    ${repeat(6,i=>`<path d="M${i*5+2} 51v${30+i*3}l7 7v${30-i*3}" fill="none" stroke="${i%2?'#668d87':'#8bdd81'}" stroke-width=".9"/>`)}
+    ${repeat(4,i=>`<rect x="36" y="${53+i*6}" width="34" height="3" rx="1" fill="${i===side?'#d1ff99':'#568d7d'}" class="glint" style="animation-delay:-${i*.7}s"/>`)}
+    </g>`);
+  const callout=(d,x,y,label,cx,cy)=>`<path d="${d}" stroke="#8fa7a4" fill="none" stroke-dasharray="3 3"/>
+    <circle cx="${cx}" cy="${cy}" r="3" fill="#c0fa71"/><circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="#c0fa71" opacity=".5"/>
+    <text x="${x}" y="${y}" font-size="14" letter-spacing="1.5" fill="#bed0cd" style="fill:#bed0cd">${label}</text>`;
+  $("#isometric").innerHTML=`
+    <g mask="url(#mist)"><g transform="${plane(315)}" fill="none">${traces}</g></g>
+    <ellipse cx="380" cy="313" rx="278" ry="153" fill="url(#light)" opacity=".48"/>
+    <g transform="${plane(315)}">${pins}</g>
+    ${slab(296,112,18,"url(#board)","#789493")}
+    <g transform="${plane(296)}">${tile(103,"none","#9ada8a")}${tile(99,"#14211e","#6e9172")}
+      ${bank(()=>repeat(23,i=>`<rect x="${i*9-101}" y="104" width="4" height="5" rx=".8" fill="#bdefa5"/>`))}
+    </g>
+    <ellipse cx="380" cy="281" rx="247" ry="126" fill="url(#light)" class="glint"/>
+    ${slab(260,99,21,"url(#board)","#b9ff96")}
+    <g transform="${plane(260)}">${tile(94,"#101c1c","#597e67")}${tile(86,"url(#cells)","#b2f69c")}
+      ${bank(()=>repeat(17,i=>`<path d="M${i*10-80} 90v-15" stroke="#a2f499" stroke-width="2"/>`))}
+    </g>
+    <g stroke="#93e77d" stroke-dasharray="4 5" opacity=".78">${repeat(4,i=>`<path d="M${[204,380,556,380][i]} ${[215,308,215,122][i]}v45"/>`)}</g>
+    <g transform="${plane(224)}" filter="url(#bloom)">${tile(88,"none","#b5ff87")}</g>
+    ${slab(211,88,12,"#102723","#b7ff89")}
+    <g transform="${plane(211)}">
+      ${tile(85,"none","#68987c")}${cores}${tile(32,"#0c211a","#96e573")}${tile(28,"#102b23","#426e55")}
+      <text x="0" y="6" text-anchor="middle" font-size="20" font-weight="bold" style="fill:#caff90">CPU</text>
+      ${tile(88,"url(#glass)","#cafca6")}
+    </g>
+    ${callout("M316 171L242 97H147",148,86,"LOGIC",316,171)}
+    ${callout("M471 195L546 120H627",554,109,"CACHE",471,195)}
+    ${callout("M489 382L550 443H651",552,432,"CONTACTS",489,382)}`;
+}
+illustrate();
+
+// Shared motion controls. Automatic traces play once and stop if the student takes over.
+let paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const players=[];
+function motionState() {
+  document.body.classList.toggle("paused",paused);
+  $("#motion").innerHTML=icon(paused?"play":"pause")+`<span>${paused?"Resume":"Pause"} motion</span>`;
+  $("#motion").setAttribute("aria-label",paused?"Resume all motion":"Pause all motion");
+  players.forEach(p=>p.sync());
+}
+$("#motion").onclick=()=>{paused=!paused;motionState()};
+motionState();
+const links=all("nav a");
+function highlight() {
+  const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.32).pop()||links[0];
+  if(current.hasAttribute("aria-current"))return;
+  links.forEach(a=>a.removeAttribute("aria-current"));
+  current.setAttribute("aria-current","location");
+  const nav=$("nav");
+  nav.scrollLeft+=current.getBoundingClientRect().left-nav.getBoundingClientRect().left-nav.clientWidth/2+current.clientWidth/2;
+}
+addEventListener("scroll",highlight,{passive:true});
+addEventListener("resize",highlight);
+highlight();
+
+function player(root, count, paint, delay=4400) {
+  let step=0, running=true, visible=false, timer;
+  const box=$(".controls",root);
+  box.innerHTML=`<span class="counter"></span><button class="square prev" aria-label="Previous step">${icon("arrow")}</button>
+    <button class="pill toggle"></button><button class="square next" aria-label="Next step">${icon("arrow")}</button>`;
+  $(".prev svg",box).style.transform="rotate(180deg)";
+  const toggle=$(".toggle",box);
+  function sync(){
+    clearTimeout(timer);
+    const playing=running&&!paused;
+    const last=step===count()-1;
+    toggle.innerHTML=playing?icon("pause")+"Pause":last?icon("replay")+"Replay":icon("play")+"Play";
+    $(".counter",box).textContent=`${step+1} / ${count()}`;
+    if(playing&&visible)timer=setTimeout(()=>go(step+1,true),delay);
+  }
+  function go(index,play=false) {
+    step=(index+count())%count();
+    running=play&&step<count()-1;
+    paint(step);
+    sync();
+  }
+  toggle.onclick=()=>{
+    const start=paused||!running;
+    if(paused){paused=false;motionState()}
+    go(start&&step===count()-1?0:step,start);
+  };
+  $(".prev",box).onclick=()=>go(step-1);
+  $(".next",box).onclick=()=>go(step+1);
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    sync();
+  },{threshold:.4}).observe(root);
+  const api={go,sync,refresh:()=>paint(step)};
+  players.push(api);
+  go(0,true);
+  return api;
+}
+function trace(id, steps) {
+  const root=$(id);
+  $(".flow",root).innerHTML=steps.map(([symbol,name])=>`<button class="node"><span class="symbol">${icon(symbol)}</span>${name}</button>`).join("");
+  const nodes=all(".node",root);
+  const control=player(root,()=>steps.length,i=>{
+    nodes.forEach((el,n)=>{
+      el.setAttribute("aria-pressed",n===i);
+      el.classList.toggle("past",n<i);
+    });
+    const [,,title,description,example]=steps[i];
+    $(".explain .tag",root).textContent=`Step 0${i+1}`;
+    $(".explain h3",root).textContent=title;
+    $(".explain p",root).innerHTML=description;
+    $(".code",root).innerHTML=typeof example==="function"?example():example;
+  },6000);
+  nodes.forEach((el,i)=>el.onclick=()=>control.go(i));
+  return control;
+}
+trace("#build",[
+  ["code","Source","Give the operation a name.",
+    "This function receives two non-negative whole numbers and returns their sum. A caller supplies 5 and 3. The source describes the result we want, not which wires should switch.",
+    `<span class="violet">unsigned</span> total(unsigned a, unsigned b) {\n  <em>return a + b;</em>\n}`],
+  ["compiler","Compiler","Turn meaning into operations.",
+    "The compiler checks the grammar and types, builds an internal representation, then simplifies it. Here the important operation is a 32-bit integer addition.",
+    `<span class="tag gray">Simplified intermediate form</span>\n%sum = <em>add</em> i32 %a, %b\nreturn %sum`],
+  ["asm","Assembly","Choose a processor instruction.",
+    "The compiler picks RISC-V ADD. Assembly is human-readable shorthand: destination first, then the two sources. The separate ret instruction sends control back to the caller.",
+    `total:\n  <em>add</em> <span class="violet">x10</span>, x10, <span class="amber">x11</span>\n  ret`],
+  ["binary","Assembler","Encode the instructions.",
+    "The assembler packs operation codes and register numbers into bits in an object file. Some compilers do this internally without saving assembly text. Here are the bits for ADD alone.",
+    `0000000 <span class="amber">01011</span> 01010 000\n<span class="violet">01010</span> <em>0110011</em>\n<span class="tag gray">Same word · 0x00B50533</span>`],
+  ["link","Linker","Connect the pieces.",
+    "The linker combines object files, connects a call in one file to the function in another and fixes addresses. It builds an executable that an operating system can load.",
+    `main.o  +  total.o  +  libraries\n            ↓\n<em>executable program</em>`],
+  ["memory","Loader","Make the program runnable.",
+    "The operating system maps program code and data into a process’s address space. When a CPU runs the caller, it sets up the arguments and calls total. Now we can follow ADD.",
+    `x10 ← <em>5</em>     x11 ← <span class="amber">3</span>\nPC  → 0x1000\n<span class="tag gray">Example address of ADD</span>`]
+]);
+
+const fields=[
+  ["funct7","0000000","green","Operation variant","For this group of register instructions, 0000000 with funct3 = 000 selects ADD. Changing funct7 to 0100000 here would select SUB."],
+  ["rs2","01011","amber","Second source","01011 is 8 + 2 + 1 = 11. The register file must supply the value in x11, our input b."],
+  ["rs1","01010","blue","First source","01010 is 8 + 2 = 10. Read the old value in x10, our input a."],
+  ["funct3","000","green","Operation family","For opcode 0110011, these three bits narrow the operation to a group that includes addition and subtraction. Check funct7 to distinguish them."],
+  ["rd","01010","violet","Destination","Write the result to x10. This five-bit address can name one of 32 registers. It does not encode the sum."],
+  ["opcode","0110011","green","Instruction class","These seven bits tell the decoder to expect an integer register-to-register operation. The two function fields tell it which operation to perform."]
+];
+$("#fields").innerHTML=fields.map(([key,value,color])=>`<button class="field" style="--n:${value.length};--c:var(--${color})"><span>${key}</span><b>${value}</b><span>${parseInt(value,2)}</span></button>`).join("");
+const fieldButtons=all(".field");
+function selectField(i){
+  fieldButtons.forEach((el,n)=>el.setAttribute("aria-pressed",n===i));
+  const [key,,color,name,text]=fields[i];
+  $("#fieldName").className=color;
+  $("#fieldName").textContent=`${key} · ${name}`;
+  $("#meaning").textContent=text;
+}
+fieldButtons.forEach((el,n)=>el.onclick=()=>selectField(n));
+selectField(5);
+
+let a=5,b=3;
+const cpuSteps=["Fetch","Decode","Read","Execute","Write back"];
+const paths=["M136 64H185","M365 64H413","M474 99V128H132V157 M474 128H238V287H214","M214 190H265V215H318 M214 287H265V264H318","M491 239H519V357H24V190H50"];
+$("#cpuStages").innerHTML=cpuSteps.map(label=>`<button>${label}</button>`).join("");
+const cpu=player($("#cpu"),()=>5,i=>{
+  const titles=["Find the next instruction.","Choose the circuit.","Read two registers.","Compute the sum.","Capture the result."];
+  const descriptions=[
+    "The program counter (PC) holds an address. The instruction cache, or I-cache, supplies the bits stored there. We assume a cache hit.",
+    "The decoder recognises the opcode and function fields. It sets control signals for integer addition and selects the two register addresses.",
+    `The register file supplies x10 = ${a} and x11 = ${b}. Both values travel to the arithmetic logic unit (ALU). The instruction bits themselves have not changed.`,
+    `The ALU selects its adder. Its output settles at ${a+b}. Notice that x10 still holds ${a}: calculating the result and saving it are different actions.`,
+    `A write-enable signal lets x10 capture ${a+b}. Register x11 is unchanged. The next instruction can use the new value.`
+  ];
+  $("#cpuStep").textContent=`0${i+1} / ${cpuSteps[i]}`;
+  $("#cpuTitle").textContent=titles[i];
+  $("#cpuText").textContent=descriptions[i];
+  $("#cpuPaths").innerHTML=paths.map((d,n)=>`<path class="wire" d="${d}"/>${i===n?`<path class="pulse" d="${d}"/>`:""}`).join("");
+  all(".unit").forEach(el=>el.classList.toggle("active",el.dataset.at.includes(String(i))));
+  const x10=i===4?a+b:a;
+  $("#regA").textContent=`x10 = ${x10}`;
+  $("#bitsA").textContent=bits(x10,5);
+  $("#regB").textContent=`x11 = ${b}`;
+  $("#bitsB").textContent=bits(b,5);
+  $("#calc").textContent=i<3?"—":`${a} + ${b} = ${a+b}`;
+  $("#calcBits").textContent=i<3?"":bits(a+b,5);
+  all("#cpuStages button").forEach((btn,n)=>btn.setAttribute("aria-pressed",i===n));
+});
+all("#cpuStages button").forEach((btn,n)=>btn.onclick=()=>cpu.go(n));
+
+const adder=player($("#adder"),()=>4,i=>{
+  const inputA=(a>>i)&1, inputB=(b>>i)&1;
+  const carryIn=n=>((a%(2**n))+(b%(2**n)))>>n;
+  const total=inputA+inputB+carryIn(i);
+  $("#addLabel").textContent=`Trace 03 · ${a} + ${b} in binary`;
+  $("#place").textContent=`Bit ${i} · place value ${2**i}`;
+  $("#addition").textContent=`${inputA} + ${inputB} + ${carryIn(i)} = ${total}`;
+  $("#carry").textContent=`Add both bits and the incoming carry. Write ${total%2} here. ${total>=2?`Carry 1 into the ${2**(i+1)}s column.`:"Pass 0 to the next column."}`;
+  const row=(name,color,get)=>`<small>${name}</small>`+repeat(5,j=>{
+    const n=4-j;
+    return `<span class="${color} ${n===i?'hot':''}">${get(n)}</span>`;
+  });
+  $("#columns").innerHTML=`<small>Place</small><span class="faint">16</span>`+
+    repeat(4,j=>`<button data-column="${3-j}" aria-pressed="${3-j===i}" class="${3-j===i?'hot':''}">${2**(3-j)}</button>`)+
+    row("Carry","violet",n=>n<=i+1?carryIn(n):"·")+
+    row("a","blue",n=>n===4?"":(a>>n)&1)+row("+ b","amber",n=>n===4?"":(b>>n)&1)+
+    row("Sum","sum",n=>n<=i||i===3?((a+b)>>n)&1:"·");
+  $("#result").textContent=i===3?`${bits(a+b,5)}₂ = ${a+b} decimal`:`Next carry ← ${total>>1}`;
+},3300);
+$("#columns").onclick=e=>{
+  if(e.target.matches("button")){
+    adder.go(+e.target.dataset.column);
+    $(`[data-column="${e.target.dataset.column}"]`).focus({preventScroll:true});
+  }
+};
+function invert(high) {
+  all(".switcher button").forEach((el,i)=>el.setAttribute("aria-pressed",i===high));
+  $("#invertEquation").textContent=`NOT ${high} = ${1-high}`;
+  $("#vin").textContent=high;
+  $("#vout").textContent=1-high;
+  $("#pState").textContent=high?"OFF":"ON";
+  $("#nState").textContent=high?"ON":"OFF";
+  $("#pState").style.fill=high?"#93a6b4":"#c0fa71";
+  $("#nState").style.fill=high?"#c0fa71":"#93a6b4";
+  const path=high?"M411 170H300V285":"M300 50V170H411";
+  $("#switches").innerHTML=`<path d="${path}" class="wire" style="stroke:#6c9849"/><path d="${path}" class="pulse"/>`+
+    repeat(2,i=>`<g transform="translate(300 ${110+120*i})">
+      <path d="M-70 0h40" stroke="#82ccff" stroke-width="2" stroke-dasharray="4 5"/>
+      <path d="M0 21L${i===high?0:-24} -21" stroke="${i===high?"#c0fa71":"#8397a9"}" stroke-width="4"/>
+      <circle cy="-21" r="4" fill="#d5e3e6"/><circle cy="21" r="4" fill="#d5e3e6"/></g>`);
+  $("#switchText").textContent=high?
+    "A high input closes the lower switch. The output discharges towards ground, so the next gate reads 0.":
+    "A low input closes the upper switch. The supply charges the output towards a high voltage, so the next gate reads 1.";
+}
+all(".switcher button").forEach((btn,i)=>btn.onclick=()=>invert(i));
+invert(0);
+
+const display=trace("#display",[
+  ["code","Application","Ask to show a number.",
+    "Our addition returned a number, not a picture. The program requests text output. Here’s how you might ask to see the same sum in MATLAB.",
+    ()=>`total = ${a} + ${b};\n<em>disp(total)</em>`],
+  ["binary","Text","Format the value.",
+    "Formatting turns the number into a sequence of digit characters. A font provides the shapes for those characters. The value and the text representing it are encoded differently.",
+    ()=>`Number: ${bits(a+b,8)}\nText: <em>“${a+b}”</em>\nASCII: ${String(a+b).split("").map(c=>bits(c.charCodeAt(0),8)).join(" ")}`],
+  ["compiler","Graphics","Lay out the window.",
+    "A graphics library positions the shapes and can rasterise them into pixels or request GPU drawing. The window system combines the window with the rest of the desktop.",
+    ()=>`Text → glyph shapes → pixels\nWindow surface: <em>${a+b}</em>`],
+  ["link","Driver","Submit device commands.",
+    "Graphics drivers turn requests into commands the particular graphics device understands. The operating system manages access and schedules work. None of this was needed by ADD.",
+    "Drawing commands\n          ↓\n<em>Device command queue</em>"],
+  ["chip","GPU","Prepare a frame.",
+    "In this example, the GPU blends window surfaces into a frame buffer, a region of memory containing pixel values. Other systems can compose some layers directly in the display controller.",
+    "Window + desktop\n          ↓\n<em>Frame buffer</em>"],
+  ["screen","Display","Light up the pixels.",
+    "The display controller reads the frame and sends timed pixel data to the screen. Panel electronics change the pixels so you see the digits. The display does not execute ADD.",
+    ()=>`<span class="tag gray">Command window</span>\n<span style="font-size:36px;color:var(--lime)">&gt;&gt; ${a+b}</span>`]
+]);
+all(".sliders input").forEach(input=>input.oninput=()=>{
+  a=+$("#a").value;
+  b=+$("#b").value;
+  input.nextElementSibling.value=input.value;
+  cpu.go(0);
+  adder.go(0);
+  display.refresh();
+});
+
+// A tick is a teaching unit. Derive both the display and the verdict from the same model.
+const workloads=[
+  {label:"64 independent jobs",jobs:64,copy:4,
+    why:"There are enough independent jobs to fill two batches of 32. The GPU finishes first even after paying for data movement."},
+  {label:"8 linked decisions",jobs:8,copy:2,linked:true,
+    why:"Each decision needs the previous result. Only one lane can work at a time, so the CPU’s faster single lane wins."},
+  {label:"24 jobs · copy data",jobs:24,copy:4,
+    why:"The GPU can finish the arithmetic in one batch, but moving the data and starting the kernel costs more than the time saved. Try keeping these same inputs on the GPU."},
+  {label:"24 jobs · already on GPU",jobs:24,copy:0,
+    why:"The inputs and next operation are already on the GPU. Avoiding a round trip changes the winner. This model even gives the CPU free access to the same inputs."}
+];
+let workload=workloads[0];
+$("#scenarios").innerHTML=workloads.map(w=>`<button class="option">${w.label}</button>`).join("");
+const lanes=all(".lane");
+lanes.forEach((lane,n)=>{
+  $(".workers",lane).innerHTML=repeat(n?32:4,()=>'<span class="worker"></span>');
+  if(!n)$(".workers",lane).style.gridTemplateColumns="repeat(4,1fr)";
+});
+function timing(gpu){
+  const width=workload.linked?1:gpu?32:4;
+  const period=gpu?2:1;
+  const setup=gpu?1+workload.copy/2:0;
+  const finish=setup+Math.ceil(workload.jobs/width)*period;
+  return {width,period,setup,finish,end:finish+(gpu?workload.copy/2:0)};
+}
+const race=player($("#race"),()=>Math.max(timing(false).end,timing(true).end)+1,tick=>{
+  const cpuTime=timing(false), gpuTime=timing(true);
+  lanes.forEach((lane,n)=>{
+    const {width,period,setup,finish,end}=n?gpuTime:cpuTime;
+    const done=Math.min(workload.jobs,Math.floor(Math.max(0,tick-setup)/period)*width);
+    const busy=tick>=setup&&tick<finish?Math.min(width,workload.jobs-done):0;
+    const state=tick>=end?`Done in ${end} ticks`:tick>=finish?"Copy out":tick<setup-1?"Copy in":tick<setup?"Launch":`${busy} busy`;
+    all(".worker",lane).forEach((el,i)=>el.classList.toggle("busy",i<busy));
+    $("small",lane).textContent=`${done}/${workload.jobs} computed · ${state}`;
+    $(".meter i",lane).style.width=`${100*done/workload.jobs}%`;
+  });
+  $("#pick").textContent=`${cpuTime.end<gpuTime.end?"CPU":"GPU"} wins · ${Math.min(cpuTime.end,gpuTime.end)} vs ${Math.max(cpuTime.end,gpuTime.end)} ticks`;
+  $("#reason").textContent=workload.why;
+  all("#scenarios button").forEach((el,i)=>el.setAttribute("aria-pressed",workloads[i]===workload));
+},570);
+all("#scenarios button").forEach((btn,i)=>btn.onclick=()=>{
+  workload=workloads[i];
+  race.go(0,true);
+});
+
+const questions=[
+  ["The compiler selected ADD. What encodes that assembly instruction into bits?",
+    ["The display driver","The assembler","The program counter"],1,
+    "An assembler, sometimes built into the compiler, encodes instructions using the target processor’s rulebook."],
+  ["The inputs change from 5 and 3 to 7 and 4. What happens to the ADD instruction?",
+    ["It stays the same because the register numbers stay the same.","It now contains the binary values 0111 and 0100.","It has to be recompiled."],0,
+    "Register-to-register ADD names storage locations. The data inside those locations can change each time the function runs."],
+  ["Before add x10, x10, x11, the two registers contain 7 and 4. What is stored after write-back?",
+    ["x10 = 7 and x11 = 11","x10 = 11 and x11 = 11","x10 = 11 and x11 = 4"],2,
+    "Only the destination changes. The leftmost register in this assembly syntax is the destination."],
+  ["A column receives 1, 1 and a carry-in of 1. What are its outputs?",
+    ["Sum 1, carry 1","Sum 0, carry 1","Sum 1, carry 0"],0,
+    "Three is binary 11. Keep the low bit in this column and pass the other 1 to the next column."],
+  ["What happens when the CMOS inverter’s input goes high?",
+    ["Both switches stay on.","The lower switch conducts and the output goes low.","The output has to wait for a device driver."],1,
+    "At a stable high input, the nMOS switch connects the output to ground and the pMOS switch is off."],
+  ["Which task needs a graphics driver in our example?",
+    ["Adding two CPU register values","Decoding the instruction word","Submitting work to the graphics device"],2,
+    "Drivers manage communication with devices. The CPU does its own instruction decoding and arithmetic."],
+  ["Which is the best candidate for GPU acceleration?",
+    ["A single decision about a truck that just arrived","The same formula applied to millions of independent values already on the GPU","A loop where every step waits for the last one"],1,
+    "Independent work keeps many lanes busy. Existing GPU data also avoids a transfer. Confirm with an end-to-end measurement."]
+];
+let currentQuestion=0,score=0;
+const next=$("#nextQuestion");
+function ask(){
+  const [prompt,answers,correct,why]=questions[currentQuestion];
+  $("#questionNo").textContent=`Question ${currentQuestion+1} of ${questions.length}`;
+  $("#score").textContent=`Score ${score} / ${questions.length}`;
+  $("#question").textContent=prompt;
+  $("#feedback").textContent="";
+  next.hidden=true;
+  $(".choices").innerHTML=answers.map((answer,i)=>`<button class="choice"><span>${"ABC"[i]}</span>${answer}</button>`).join("");
+  const choices=all(".choice");
+  choices.forEach((btn,i)=>btn.onclick=()=>{
+    const right=i===correct;
+    if(right)score++;
+    else btn.classList.add("wrong");
+    choices[correct].classList.add("right");
+    choices.forEach(el=>el.disabled=true);
+    $("#feedback").textContent=(right?"Correct. ":`The answer is ${"ABC"[correct]}. `)+why;
+    $("#score").textContent=`Score ${score} / ${questions.length}`;
+    const last=currentQuestion===questions.length-1;
+    if(last)$("#questionNo").textContent="Quiz complete";
+    next.textContent=last?"Try again":"Next question →";
+    next.hidden=false;
+  });
+}
+next.onclick=()=>{
+  currentQuestion=(currentQuestion+1)%questions.length;
+  if(!currentQuestion)score=0;
+  ask();
+  $(".choice").focus({preventScroll:true});
+};
+ask();
+</script>
+</body>
+</html>
