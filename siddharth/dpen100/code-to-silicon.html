@@ -542,7 +542,9 @@ $("#motion").onclick=()=>{paused=!paused;motionState()};
 motionState();
 const links=all("nav a");
 function highlight() {
-  const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.32).pop()||links[0];
+  // The final chapter can be too short to reach the usual activation line.
+  const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+  const current=atEnd?links.at(-1):links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.32).pop()||links[0];
   if(current.hasAttribute("aria-current"))return;
   links.forEach(a=>a.removeAttribute("aria-current"));
   current.setAttribute("aria-current","location");
@@ -678,6 +680,27 @@ const cpu=player($("#cpu"),()=>5,i=>{
 });
 all("#cpuStages button").forEach((btn,n)=>btn.onclick=()=>cpu.go(n));
 
+// Keep the place buttons mounted so autoplay never interrupts keyboard navigation.
+$("#columns").innerHTML=`<small>Place</small><span class="faint">16</span>`+
+  repeat(4,j=>`<button data-column="${3-j}">${2**(3-j)}</button>`);
+const placeButtons=all("#columns button");
+function adderRow(label,color){
+  const heading=document.createElement("small");
+  heading.textContent=label;
+  $("#columns").append(heading);
+  const cells=Array.from({length:5},()=>{
+    const cell=document.createElement("span");
+    cell.className=color;
+    $("#columns").append(cell);
+    return cell;
+  }).reverse();
+  return (active,value)=>cells.forEach((cell,n)=>{
+    cell.classList.toggle("hot",n===active);
+    cell.textContent=value(n);
+  });
+}
+const carryRow=adderRow("Carry","violet"), aRow=adderRow("a","blue");
+const bRow=adderRow("+ b","amber"), sumRow=adderRow("Sum","sum");
 const adder=player($("#adder"),()=>4,i=>{
   const inputA=(a>>i)&1, inputB=(b>>i)&1;
   const carryIn=n=>((a%(2**n))+(b%(2**n)))>>n;
@@ -686,23 +709,18 @@ const adder=player($("#adder"),()=>4,i=>{
   $("#place").textContent=`Bit ${i} · place value ${2**i}`;
   $("#addition").textContent=`${inputA} + ${inputB} + ${carryIn(i)} = ${total}`;
   $("#carry").textContent=`Add both bits and the incoming carry. Write ${total%2} here. ${total>=2?`Carry 1 into the ${2**(i+1)}s column.`:"Pass 0 to the next column."}`;
-  const row=(name,color,get)=>`<small>${name}</small>`+repeat(5,j=>{
-    const n=4-j;
-    return `<span class="${color} ${n===i?'hot':''}">${get(n)}</span>`;
+  placeButtons.forEach(btn=>{
+    const active=+btn.dataset.column===i;
+    btn.classList.toggle("hot",active);
+    btn.setAttribute("aria-pressed",active);
   });
-  $("#columns").innerHTML=`<small>Place</small><span class="faint">16</span>`+
-    repeat(4,j=>`<button data-column="${3-j}" aria-pressed="${3-j===i}" class="${3-j===i?'hot':''}">${2**(3-j)}</button>`)+
-    row("Carry","violet",n=>n<=i+1?carryIn(n):"·")+
-    row("a","blue",n=>n===4?"":(a>>n)&1)+row("+ b","amber",n=>n===4?"":(b>>n)&1)+
-    row("Sum","sum",n=>n<=i||i===3?((a+b)>>n)&1:"·");
+  carryRow(i,n=>n<=i+1?carryIn(n):"·");
+  aRow(i,n=>n===4?"":(a>>n)&1);
+  bRow(i,n=>n===4?"":(b>>n)&1);
+  sumRow(i,n=>n<=i||i===3?((a+b)>>n)&1:"·");
   $("#result").textContent=i===3?`${bits(a+b,5)}₂ = ${a+b} decimal`:`Next carry ← ${total>>1}`;
 },3300);
-$("#columns").onclick=e=>{
-  if(e.target.matches("button")){
-    adder.go(+e.target.dataset.column);
-    $(`[data-column="${e.target.dataset.column}"]`).focus({preventScroll:true});
-  }
-};
+placeButtons.forEach(btn=>btn.onclick=()=>adder.go(+btn.dataset.column));
 function invert(high) {
   all(".switcher button").forEach((el,i)=>el.setAttribute("aria-pressed",i===high));
   $("#invertEquation").textContent=`NOT ${high} = ${1-high}`;
