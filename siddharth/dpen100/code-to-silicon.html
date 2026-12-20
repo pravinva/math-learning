@@ -74,6 +74,23 @@ section{padding:76px 0;border-bottom:1px solid var(--line)}
 h2{font-size:clamp(32px,3.5vw,46px);font-weight:620;line-height:1.12;letter-spacing:-.05em;margin-bottom:14px}
 .chapter-head p{font-size:18px;max-width:810px}
 h3{font-size:22px;line-height:1.24;letter-spacing:-.03em;margin-bottom:10px}
+.reading{max-width:82ch;margin:26px 0;font-size:17px;line-height:1.75}
+.reading p+p,.pair p+p{margin-top:14px}
+.reading a,details a{color:var(--lime);text-decoration:underline;text-underline-offset:4px}
+.reading code,.note code,details code{font-size:.93em;overflow-wrap:anywhere}
+.reading h3{margin-top:30px}
+.walkthrough{margin:12px 0 0;padding-left:25px;max-width:88ch}
+.walkthrough li{padding-left:6px;margin:10px 0}
+.walkthrough li::marker{color:var(--lime);font:600 15px var(--mono)}
+.reading+.lab,.note+.lab{margin-top:22px}
+.conversion{display:flex;gap:6px;margin:18px 0;flex-wrap:wrap}
+.conversion span{flex:1 1 65px;text-align:center;font:15px/1.6 var(--mono);padding:10px 4px;border:1px solid #344452;border-radius:8px;color:var(--blue);background:var(--panel)}
+.conversion b{display:block;color:var(--lime);font-size:19px}
+.explain>*,.chapter-head>div{min-width:0}
+.explain p,.aside p,.readout p{overflow-wrap:anywhere}
+.readout p{flex:1}
+.trace-copy h3{font-size:18px;margin-top:24px}
+.trace-copy .code{font-size:15px;max-width:660px;margin:12px 0 0;padding:14px}
 .lab{border:1px solid #303c46;border-radius:20px;background:var(--panel);overflow:hidden}
 .toolbar,.tray,.explain,.readout,.race-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .toolbar,.tray{padding:18px 26px}
@@ -184,6 +201,8 @@ html:has(.paused){scroll-behavior:auto}
   .sliders{flex-wrap:wrap;gap:16px}.sliders .tag{width:100%}
 }
 @media(max-width:760px){
+  .reading{font-size:16px;line-height:1.65}
+  .conversion{display:grid;grid-template-columns:repeat(4,1fr)}
   header{height:65px}.brand{font-size:16px;gap:8px}.brand .icon{width:26px}.course{display:none}
   .hero .wrap,.split,.pair,.explain,.lanes{grid-template-columns:1fr}
   .intro{padding:44px 0 0}.intro p{max-width:510px;font-size:17px}
@@ -236,10 +255,10 @@ html:has(.paused){scroll-behavior:auto}
     <div class="intro">
       <div class="eyebrow">Siddharth’s engineering lab</div>
       <h1>From code<br>to <em>silicon.</em></h1>
-      <p>How does a computer add 5 + 3? Follow one line of code through a processor, all the way down to the transistors that switch on and off.</p>
+      <p>How does a central processing unit (CPU) add 5 + 3? Follow the instruction down to the switches inside a chip, then follow the answer back to the screen.</p>
       <div class="cta">
         <a class="primary" href="#translate">Start the trace <svg class="icon" style="transform:rotate(90deg)"><use href="#arrow"/></svg></a>
-        <a class="plain" href="#compare">CPU or GPU? <svg class="icon" style="transform:rotate(-45deg)"><use href="#arrow"/></svg></a>
+        <a class="plain" href="#compare">Which chip? <svg class="icon" style="transform:rotate(-45deg)"><use href="#arrow"/></svg></a>
       </div>
     </div>
     <div class="art">
@@ -268,7 +287,7 @@ html:has(.paused){scroll-behavior:auto}
       <a href="#execute"><span>03</span>Inside the CPU</a>
       <a href="#logic"><span>04</span>Transistors</a>
       <a href="#devices"><span>05</span>Drivers</a>
-      <a href="#compare"><span>06</span>CPU vs GPU</a>
+      <a href="#compare"><span>06</span>Choosing a chip</a>
       <a href="#quiz"><span>07</span>Quiz</a>
     </nav>
     <button class="pill" id="motion" aria-label="Pause all motion"></button>
@@ -278,41 +297,82 @@ html:has(.paused){scroll-behavior:auto}
 <section id="translate">
   <div class="chapter-head"><span class="number">01</span><div>
     <h2>Who translates your code?</h2>
-    <p>You write <code>a + b</code>. A processor needs a pattern of bits that selects a circuit. Let’s follow a small C function built for a <strong>32-bit RISC-V</strong> processor. New to chip families? <a class="green" href="compute-field-guide.html#isa">Start with x86, Arm and RISC-V in Compute Atlas →</a></p>
+    <p>Siddharth, imagine a mine has five trucks on the morning shift and three more arriving at noon. You want a program that can tell you how many trucks are available, even when tomorrow’s numbers are different.</p>
   </div></div>
+  <div class="reading">
+    <p>You could write <code>5 + 3</code> today. A more useful instruction is <code>a + b</code>, where <code>a</code> means “already here” and <code>b</code> means “arriving”. That separation between a <strong>rule</strong> and its <strong>inputs</strong> is the key to this lesson. The same rule can add five and three today, then seven and four tomorrow.</p>
+    <p>The words and symbols you type are called <strong>source code</strong>. A high-level programming language lets you describe the calculation without specifying which electrical connections to activate. Inside a chip there is no miniature reader looking for a plus sign. Instead, circuits respond to patterns of electrical signals.</p>
+    <h3>How can a pattern mean “add”?</h3>
+    <p>Imagine a control panel with two switches. The four possible settings are <code>00</code>, <code>01</code>, <code>10</code> and <code>11</code>. An engineer could wire the panel so that <code>01</code> selects an adding circuit and <code>10</code> selects a subtracting circuit. Those meanings come from the wiring. The same two switches on a different panel could control lights instead.</p>
+    <p>Each 0 or 1 is a <strong>binary digit (bit)</strong>. A real processor uses more bits because it must select not only an operation but also where to get the numbers and where to put the result. Its <strong>instruction set architecture (ISA)</strong> is the rulebook that tells software writers which patterns the hardware recognises.</p>
+    <p>We’ll use a real, public rulebook called <strong>Reduced Instruction Set Computer Five (RISC-V)</strong>, pronounced “risk five”. The V is the Roman numeral five. In this design the addition works on <strong>registers</strong>, small, numbered storage locations inside the CPU. Our example uses the RISC-V 32-bit base integer instruction set (<strong>RV32I</strong>). Each of its integer registers holds 32 bits.</p>
+    <p>Other processors have different rulebooks. You don’t need this particular chip to use the lesson: the diagrams simulate its behaviour in your browser. For the background, see <a href="compute-field-guide.html#isa">how processor families get their names</a>.</p>
+    <h3>Read the function before running it</h3>
+    <p>The example below uses a programming language called <strong>C</strong>. A <strong>function</strong> is a named calculation that another part of a program can request. We’ve named this one <code>total</code>. Calling <code>total(5, 3)</code> gives <code>a</code> the value 5 and <code>b</code> the value 3. The word <code>unsigned</code> means we’re using whole numbers that cannot be negative. The word <code>return</code> sends the answer back to the part of the program that asked for it.</p>
+    <p>Follow the six stages below. Choose any stage to stop there, or open the reading version beneath the diagram to see all six together. As you go, ask yourself: <strong>are we preparing instructions, or are we actually adding the trucks yet?</strong></p>
+  </div>
   <div class="lab" id="build">
     <div class="toolbar"><span class="tag">Trace 01 &nbsp; / &nbsp; Build &amp; load</span><div class="controls"></div></div>
     <div class="grid flow"></div>
     <div class="explain" aria-live="polite"><div><span class="tag"></span><h3></h3><p></p></div><div class="code"></div></div>
   </div>
-  <div class="note"><strong>Why RISC-V?</strong> Its instruction set architecture (ISA) is a public rulebook for what each bit pattern means. An Arm or x86 processor uses a different rulebook. The same C source can be compiled for all three, but the resulting instructions usually differ.</div>
-  <details><summary>What happens when I press Run in MATLAB or Python?</summary>
-    <p>In MATLAB, <code>total = a + b;</code> can mean one addition or a whole array of them. The execution engine can compile code as it runs (just-in-time, or JIT) and use optimised native libraries. MATLAB numbers normally default to double-precision floating point, not the unsigned integers used here.</p>
-    <p>CPython usually compiles source into bytecode. Its interpreter runs native instructions to read each bytecode operation and work with Python objects. An array library may hand a large chunk of work to compiled code. Either way, a processor eventually runs machine instructions.</p>
-    <p>Even in C, the compiler might calculate <code>5 + 3</code> before the program runs. We use two inputs whose values arrive at runtime so you can see the addition itself.</p>
+  <div class="note"><strong>Building and running are different events.</strong> The compiler can prepare the instructions on Monday without knowing Tuesday’s truck count. On Tuesday, the program supplies the numbers and the CPU runs the instructions. Had we written just <code>return 5 + 3;</code>, a compiler could have worked out 8 while building the program. This shortcut is called <strong>constant folding</strong>. We use inputs supplied at run time so that an addition is still needed.</div>
+  <div class="reading">
+    <h3>Why don’t I see these steps in my engineering software?</h3>
+    <p>In the <strong>Matrix Laboratory (MATLAB)</strong> environment, you can type <code>total = a + b;</code> and press Run. You did not have to build an executable yourself. The program you already have open contains an execution engine that handles the work. It can translate code while it runs, a technique called <strong>just-in-time (JIT) compilation</strong>, and call libraries of prebuilt routines.</p>
+    <p>The same plus sign can ask for very different work. If <code>a</code> and <code>b</code> each contain a million readings, MATLAB can add the corresponding entries of both arrays. Ordinary MATLAB numbers also default to double-precision floating point, a format that can represent fractional values. We chose a C function using whole numbers so that we can examine one simple integer instruction. We are not claiming that every plus sign becomes that instruction.</p>
+  </div>
+  <details><summary>How does Python get from a plus sign to hardware?</summary>
+    <p>The widely used Python implementation written in C is called <strong>CPython</strong>. It normally translates source into a simpler set of instructions called <strong>bytecode</strong>. These instructions are for the Python interpreter, a program that works out what each step means. They are not the machine instructions for our RISC-V chip.</p>
+    <p>For example, <code>5 + 3</code> gives 8, while <code>"5" + "3"</code> joins two pieces of text to make <code>"53"</code>. When the inputs arrive while the program is running, the interpreter can use their types to decide what the plus sign should do. The interpreter itself runs as machine code on the CPU. There is no need for a physical “Python plus” circuit.</p>
   </details>
 </section>
 <section id="decode">
   <div class="chapter-head"><span class="number">02</span><div>
     <h2>Read a real instruction.</h2>
-    <p>Machine code <strong>is already binary</strong>. Assembly gives the bits readable names. Hexadecimal is a shorter way to print them: each hex digit stands for four bits. Select any field below.</p>
+    <p>Here is a puzzle. The instruction that adds our five trucks and three trucks contains neither 5 nor 3 as an input value. How can it possibly produce 8?</p>
   </div></div>
+  <div class="reading">
+    <h3>First, learn to read the numbers</h3>
+    <p>In ordinary decimal notation, 305 means three hundreds, zero tens and five ones. Each place is worth ten times the one to its right. In <strong>binary</strong> you have only two digits, so the place values double instead. Reading four places from left to right gives 8, 4, 2 and 1.</p>
+    <p>Put a 1 below each place you need and a 0 below each place you don’t. The top row below shows place values. The lower row encodes five trucks.</p>
+    <div class="conversion" aria-label="The places eight, four, two and one contain zero, one, zero and one"><span>8<b>0</b></span><span>4<b>1</b></span><span>2<b>0</b></span><span>1<b>1</b></span></div>
+    <p>That gives <code>0101</code>, because 4 + 1 = 5. Three is <code>0011</code>, because 2 + 1 = 3. Leading zeros do not change the value. Our register really has 32 places, but we can leave out most of the zeros when drawing it.</p>
+    <h3>Now read a register name, not its contents</h3>
+    <p>Imagine two numbered lockers. Locker 10 contains five objects and locker 11 contains three. “Add what is inside lockers 10 and 11, then put the answer in locker 10” works even if the contents change. You would never add the locker numbers and answer 21.</p>
+    <p>That is what <code>add x10, x10, x11</code> means. In this assembly language the <strong>destination comes first</strong>. A useful way to read it is <code>x10 ← old x10 + old x11</code>. The first <code>x10</code> tells us where to write. The second tells us where to read. They name the same place at two different moments.</p>
+    <p>There are 32 integer register names, from <code>x0</code> to <code>x31</code>. Five bits give exactly 2 × 2 × 2 × 2 × 2 = 32 possible names. Register 10 is encoded as <code>01010</code>, while the value 5 inside it ends in <code>00101</code>. The name and the contents are separate pieces of information.</p>
+    <h3>Break the instruction into six fields</h3>
+    <p>A <strong>field</strong> is a group of bits with one job. The <strong>operation code (opcode)</strong> identifies the instruction class. The three-bit and seven-bit <strong>function fields</strong> (<code>funct3</code> and <code>funct7</code>) narrow it down to addition. <strong>Source register 1</strong> (<code>rs1</code>) and <strong>source register 2</strong> (<code>rs2</code>) name the inputs. The <strong>destination register</strong> (<code>rd</code>) names the output.</p>
+    <p>Start at the right with the operation code, then select the other fields. The coloured digits are the actual machine code. The smaller number underneath each group is its value in decimal. Notice that the hardware layout is different from the order of words in assembly.</p>
+    <p>Engineers often print long patterns in <strong>hexadecimal</strong>, a number system with sixteen digits: 0 to 9, then A to F for ten to fifteen. The prefix <code>0x</code> announces that notation. Each hexadecimal digit stands for four bits. It is a shorter way to write the same instruction, not an extra translation the CPU has to perform.</p>
+  </div>
   <div class="lab">
     <div class="toolbar"><code><em>add</em> <span class="violet">x10</span>, x10, <span class="amber">x11</span></code><span class="tag">RV32I &nbsp; / &nbsp; 32 bits &nbsp; / &nbsp; 0x00B50533</span></div>
     <div class="grid bits" id="fields"></div>
     <div class="readout" aria-live="polite"><b id="fieldName"></b><p id="meaning"></p></div>
     <div class="tray"><span>Most significant bit first · bit 31 → bit 0</span><span>In little-endian memory: <code>33 05 B5 00</code></span></div>
   </div>
-  <div class="pair">
-    <div class="lab"><span class="tag blue">Instruction · what to do</span><h3>Read x10 and x11. Write x10.</h3><p>A register is a small, fast storage location in the CPU. The field <code>01010</code> names register number 10, not the value inside it. The destination can reuse an input because the old value is read first.</p></div>
-    <div class="lab"><span class="tag amber">Data · what to work on</span><h3>5 is 0101. 3 is 0011.</h3><p>From right to left, each bit is worth 1, 2, 4, 8 and so on. For 5, switch on the 4 and 1 positions. For 3, switch on 2 and 1. Here we hide the leading zeros of each 32-bit value.</p></div>
-  </div>
+  <details open><summary>Where does 0x00B50533 come from?</summary>
+    <p>Join all six fields without changing their order. Now cut the same 32 bits into eight equal groups of four. The new boundaries help a human read the number; they no longer mark out the six jobs above.</p>
+    <div class="conversion" id="hexGroups" aria-label="Binary groups and their hexadecimal digits"></div>
+    <p>For example, <code>1011</code> is 8 + 2 + 1 = 11, which we write as B. Read the bottom row from left to right and you have <code>0x00B50533</code>. <strong>Machine code is already binary.</strong> The assembly, the coloured fields and the hexadecimal number are three views of the same instruction.</p>
+    <p>Eight bits form a <strong>byte</strong>, so this instruction occupies four bytes. In ordinary written order they are <code>00 B5 05 33</code>. A <strong>little-endian</strong> memory layout puts the least significant byte, the one on the right, at the lowest address. Walk through the addresses in increasing order and you see <code>33 05 B5 00</code>. We reversed the order of the bytes, not the bits inside each byte.</p>
+  </details>
+  <div class="note"><strong>Prediction:</strong> Tomorrow the counts become 7 and 4. If we keep the same register names, which of the six fields above needs to change? None of them. Try it in the next diagram and watch where the new values appear.</div>
 </section>
 <section id="execute">
   <div class="chapter-head"><span class="number">03</span><div>
     <h2>Watch the CPU run ADD.</h2>
-    <p>The central processing unit (CPU) follows instructions in memory. Change the inputs, then step through one instruction. Watch what changes in <code>x10</code> and what stays the same.</p>
+    <p>We have the bit pattern and the two numbers. Now we need to see how a physical machine uses the first to decide what to do with the other two.</p>
   </div></div>
+  <div class="reading">
+    <h3>Where is the instruction, and where are the numbers?</h3>
+    <p>Think of a cookbook lying open on a bench. The page number tells you where to find the instruction. The ingredients on the bench are what the instruction acts on. Mixing those two roles up would be like putting page 42 into a mixing bowl.</p>
+    <p>In the diagram, the <strong>program counter (PC)</strong> holds the memory address of the instruction we are about to fetch. We chose <code>0x1000</code> as an example address. At that address sits <code>0x00B50533</code>. Neither of these numbers is the truck count. The counts are already in registers <code>x10</code> and <code>x11</code>.</p>
+    <p>The <strong>instruction cache (I-cache)</strong> is a small, fast memory near the part of the processor that executes instructions, called a core. If a copy is already there, the core can fetch it quickly. A <strong>decoder</strong> is a circuit that recognises the fields you explored above. Its output signals select the inputs and tell the <strong>arithmetic logic unit (ALU)</strong> to add rather than subtract.</p>
+    <p>The connected routes that carry values through these components are called the <strong>datapath</strong>. Try the five stages in order. At <strong>Execute</strong>, look at the answer on the right and the number still in <code>x10</code> on the left. Predict which one will change when you choose <strong>Write back</strong>.</p>
+  </div>
   <div class="lab" id="cpu">
     <div class="toolbar"><span class="tag">Trace 02 &nbsp; / &nbsp; CPU datapath</span><div class="controls"></div></div>
     <div class="sliders">
@@ -340,32 +400,63 @@ html:has(.paused){scroll-behavior:auto}
         <div class="stages" id="cpuStages"></div>
       </div>
     </div>
-    <div class="tray">One logical sequence, not a cycle count. Modern CPUs often overlap the steps of several instructions.</div>
+    <div class="tray">The diagram shows the lowest five bits of each 32-bit value. Five places are enough to show every sum from 0 to 30. The highlighted paths show the logical steps, not the number of clock cycles.</div>
   </div>
-  <details><summary>How did the numbers get into registers? Where do RAM and cache fit?</summary>
-    <p>In our example the calling code puts two integer arguments into x10 and x11, as specified by the RISC-V calling convention. The values could come from earlier calculations or from <strong>load</strong> instructions that read memory. A <strong>store</strong> instruction can copy the result back to memory. ADD itself does neither.</p>
-    <p><strong>Registers → cache → RAM → storage.</strong> Registers hold the values in use. Small fast caches keep copies of recently used instructions and data. On a cache miss the processor checks deeper levels and may have to wait for main memory (RAM). The operating system can bring missing program pages into RAM from persistent storage, such as an SSD.</p>
-    <p>The PC is the program counter. This 4-byte ADD at address <code>0x1000</code> falls through to <code>0x1004</code>. A return instruction can then redirect the PC to the caller, which expects the result in x10.</p>
+  <div class="note" id="registerSummary"></div>
+  <details open><summary>How did the truck counts get into those registers?</summary>
+    <p>A function and its caller need an agreement about where to leave the inputs and where to collect the result. That agreement is a <strong>calling convention</strong>. For our two integer inputs, the usual RISC-V convention puts the first in <code>x10</code> and the second in <code>x11</code>. The caller knows to look in <code>x10</code> when the function returns. The instruction set allows other register choices; this convention is how separately written pieces of software cooperate.</p>
+    <p>Suppose the numbers came from a saved file. A <strong>solid-state drive (SSD)</strong> can keep that file when the power is off. When the program reads it, the operating system can bring the relevant data into <strong>random-access memory (RAM)</strong>, the computer’s main working memory. If the file contains written digits, software must first turn those characters into numerical values.</p>
+    <p>Earlier instructions may have calculated the values or used a <strong>load</strong> to read them from memory. The CPU checks its caches for copies. Finding a copy is a <strong>cache hit</strong>. If it isn’t there, a <strong>cache miss</strong> can mean waiting for another level of cache or for RAM. A later <strong>store</strong> instruction can write a result to memory. Our particular ADD instruction does neither: it works entirely on registers.</p>
+  </details>
+  <details><summary>What runs after the addition?</summary>
+    <p>Our ADD occupies four consecutive byte addresses, starting at <code>0x1000</code>. Because ADD does not redirect execution, the next instruction begins at <code>0x1004</code>. In our example this is a return instruction, which redirects execution to the address saved when the function was called.</p>
+    <p>The diagram follows one instruction to make the order clear. A real core can fetch a later instruction while an earlier one is still calculating. This overlap is called <strong>pipelining</strong>. If the later instruction needs the new sum, hardware must make sure it receives that result rather than the old value.</p>
   </details>
 </section>
 <section id="logic">
   <div class="chapter-head"><span class="number">04</span><div>
     <h2>Zoom in to the switches.</h2>
-    <p>The ALU’s adder is a network of logic gates. First follow the carry through four columns. Then look inside a gate to see how voltages make a bit.</p>
+    <p>In the last diagram, we gave the arithmetic unit two numbers and an answer appeared. What actually happens inside that box? Start with an addition you can do on paper.</p>
   </div></div>
+  <div class="reading">
+    <h3>Why do three zeros appear when five and three make eight?</h3>
+    <p>In decimal arithmetic, 9 + 1 is too large for a single digit. You write 0 in the ones column and carry 1 into the tens column. Binary has only 0 and 1, so this happens much sooner. One plus one makes two, written <code>10</code> in binary. Write 0 here and carry 1 to the place worth twice as much.</p>
+    <p>Write five as <code>0101</code> and three as <code>0011</code>. Work from right to left. Every column has <strong>three</strong> inputs: a bit from the first number, a bit from the second number and a carry from its neighbour. The very first column starts with a carry of zero.</p>
+    <ol class="walkthrough">
+      <li><strong>Ones:</strong> 1 + 1 + 0 = 2. Write 0 and send one pair of ones to the twos column.</li>
+      <li><strong>Twos:</strong> 0 + 1 + 1 = 2. Two lots of two make four. Write 0 and carry 1 into the fours column.</li>
+      <li><strong>Fours:</strong> 1 + 0 + 1 = 2. Two lots of four make eight. Write 0 and pass the carry on again.</li>
+      <li><strong>Eights:</strong> 0 + 0 + 1 = 1. Write 1 and stop. Reading from the left, the answer is <code>1000</code>, which means eight.</li>
+    </ol>
+    <p>Those zeros tell a story: at each of the first three places, everything was bundled into the next larger unit. Select a place value below to inspect that column. If you changed the sliders earlier, the animation will use your numbers instead.</p>
+  </div>
   <div class="lab" id="adder">
     <div class="toolbar"><span class="tag" id="addLabel"></span><div class="controls"></div></div>
     <div class="split">
       <div class="grid scene"><div class="column-grid" id="columns"></div></div>
       <div class="aside" aria-live="polite"><span class="tag" id="place"></span><h3 id="addition"></h3><p id="carry"></p><div class="code" id="result"></div></div>
     </div>
-    <div class="tray"><span>Read right to left. A fifth column catches the final carry.</span><a class="green" href="#execute">Change inputs ↑</a></div>
+    <div class="tray"><span>The carry row shows what enters each column. A dot means the step has not been reached.</span><div class="row"><button class="pill" id="restoreInputs">Restore 5 + 3</button><a class="green" href="#execute">Change inputs ↑</a></div></div>
   </div>
-  <details><summary>How do logic gates build a full adder?</summary>
-    <p>A full adder takes three one-bit inputs: A, B and the incoming carry C. <strong>XOR</strong> gives 1 for two different bits, <strong>AND</strong> gives 1 if both are 1, and <strong>OR</strong> gives 1 if either or both are 1.</p>
-    <p><code>Sum = (A XOR B) XOR C</code><br><code>Carry = (A AND B) OR (C AND (A XOR B))</code></p>
-    <p>Try A = 1, B = 1 and C = 0. The sum wire goes low and the carry wire goes high: binary 10. Connecting each carry to the next column makes a ripple-carry adder. Real processors can use faster designs that compute several carries in parallel.</p>
+  <div class="reading">
+    <h3>How does a circuit make that decision?</h3>
+    <p>A <strong>logic gate</strong> is a circuit with a fixed rule relating its inputs to its output. An <strong>AND</strong> gate produces 1 only if both inputs are 1. An <strong>OR</strong> gate produces 1 if either input is 1, including when both are 1. An <strong>exclusive OR (XOR)</strong> gate produces 1 when exactly one of its two inputs is 1.</p>
+    <p>Consider the ones column, where the incoming carry is zero. If exactly one input is 1, the sum bit should light up. That is the XOR rule. If both inputs are 1, the sum bit should go dark and the carry should light up. That is the AND rule for the carry. With just these two gates, we have built a circuit called a <strong>half adder</strong>.</p>
+    <p>The next column must also accept a carry. A <strong>full adder</strong> adds the first two bits, then adds the incoming carry to that partial sum. Either addition can produce a carry. An OR gate combines those possibilities into one outgoing carry. Try the worked example below using the highlighted column above.</p>
+  </div>
+  <details open><summary>Follow the highlighted column through its gates</summary>
+    <p>Call the input bits A and B and the incoming carry C. The first XOR gives a partial sum. The second XOR includes C. The two AND gates check whether either addition generated a carry.</p>
+    <div class="code" id="gateSteps" style="margin-top:16px"></div>
+    <p>Connect one column’s outgoing carry to the next column’s incoming carry and you have a <strong>ripple-carry adder</strong>. A changing electrical signal takes a little time to travel through each gate. Real processors often use circuits that work out several carries together to reduce the wait. Our animation slows the reasoning down to one column at a time.</p>
   </details>
+  <div class="reading">
+    <h3>What does a 1 look like on a wire?</h3>
+    <p>There is no tiny numeral travelling along the wire. A circuit interprets one range of voltages as low, or 0, and another range as high, or 1. Recognising ranges rather than demanding two exact voltages lets the circuit tolerate small disturbances. The precise thresholds depend on the technology.</p>
+    <p>Silicon is a <strong>semiconductor</strong>, a material whose ability to conduct electricity can be controlled. A <strong>transistor</strong> uses a voltage on a control terminal, called its gate, to make a conducting path easier or harder for charge to pass through. For digital logic we can picture that path as a switch. A transistor’s gate is one terminal; a logic gate is a complete circuit made from transistors.</p>
+    <p>To see the connection, look inside the simplest logic gate, an <strong>inverter</strong>. It implements the rule NOT: an input of 0 gives 1, and an input of 1 gives 0. An inverter alone cannot add. We are examining it because it makes the electrical idea behind more complicated gates easy to see.</p>
+    <p>The circuit uses <strong>complementary metal–oxide–semiconductor (CMOS)</strong> technology. Its two switches respond oppositely to the same input. The upper <strong>p-channel metal–oxide–semiconductor (pMOS)</strong> transistor conducts when its input is low. The lower <strong>n-channel metal–oxide–semiconductor (nMOS)</strong> transistor conducts when its input is high. The letters p and n identify the two channel types.</p>
+    <p>Before changing the input, trace the green connection from the output. Does it lead to the power supply, or to ground, the circuit’s reference voltage? That connection tells you what the next gate will read.</p>
+  </div>
   <div class="lab" style="margin-top:20px">
     <div class="toolbar"><span class="tag">Transistor microscope &nbsp; / &nbsp; CMOS inverter</span><span class="green" id="invertEquation"></span></div>
     <div class="split">
@@ -392,28 +483,55 @@ html:has(.paused){scroll-behavior:auto}
     </div>
     <div class="tray">Switch model · Highlight shows the selected connection, not a continuous current through both transistors.</div>
   </div>
-  <div class="note"><strong>What makes the answer stay put?</strong> Wires carry voltage ranges that circuits interpret as 0 and 1. Gates with feedback can hold a state. In a simple register, a row of flip-flops captures bits on a clock edge when writing is enabled. That’s how a fleeting calculation becomes a value the next instruction can read.</div>
+  <div class="reading">
+    <h3>Why doesn’t the answer disappear?</h3>
+    <p>An adder’s output follows its inputs. If the next instruction replaces the inputs, that output will change too. A register has a different job: it must <strong>remember</strong> the old result even after the adder has moved on.</p>
+    <p>Feeding signals back through a suitable arrangement of gates creates a circuit with two stable states. A storage element called a <strong>flip-flop</strong> can capture one bit at a chosen instant and hold it. A simple model of a 32-bit register is a row of 32 such elements.</p>
+    <p>A <strong>clock</strong> is a repeating electrical signal. A change such as low to high is a clock edge. In our model, when the write signal for <code>x10</code> is enabled, its storage elements capture the settled sum on that edge. The write signal for <code>x11</code> is off, so it keeps its old value. That is the physical meaning of <strong>Write back</strong> in the earlier diagram.</p>
+  </div>
+  <div class="note"><strong>Try a boundary case.</strong> Set the inputs to 15 and 1. Four bits can represent at most <code>1111</code>, so the answer needs a fifth place: <code>10000</code>. The actual 32-bit register has room for it. If we deliberately kept only the lowest four bits, we would see zero and lose the carry. This is why the width of a number matters.</div>
 </section>
 <section id="devices">
   <div class="chapter-head"><span class="number">05</span><div>
     <h2>How does the answer reach a screen?</h2>
-    <p>Arithmetic needs no device driver. But showing a number in a window involves software that knows how to talk to display hardware. Follow one typical desktop path.</p>
+    <p>Suppose the function has returned 8 and the screen is still blank. Has the calculation failed? No. The program has computed a value, but nobody has asked it to draw anything yet.</p>
   </div></div>
+  <div class="reading">
+    <h3>A number, a character and a picture are different things</h3>
+    <p>The number eight can be stored as <code>00001000</code> in one byte. The written character “8” has a different code. In the <strong>American Standard Code for Information Interchange (ASCII)</strong>, the character “0” has code 48, “1” has code 49, and so on. The character “8” therefore has code 56, or <code>00111000</code>. The character code tells software which symbol you want. It does not tell the screen what shape to draw.</p>
+    <p>A <strong>font</strong> supplies a shape, called a glyph, for the digit. A drawing routine works out which tiny picture elements, or <strong>pixels</strong>, that shape covers. Change the font and the 8 can look quite different, even though the number in your calculation has not changed.</p>
+    <p>A <strong>device driver</strong> is software that knows how to communicate with particular hardware. In one common desktop arrangement, a graphics driver submits drawing commands to a <strong>graphics processing unit (GPU)</strong>. The GPU helps build the image. The display controller then sends the picture to the screen. This is a separate task from calculating the sum.</p>
+    <p>Follow the output trace below. For familiarity, the first panel shows how you would request the same result in MATLAB. Its <code>disp</code> command means “display”. We use a one-byte integer and ASCII to illustrate the distinction between a number and text, not to describe MATLAB’s internal storage format.</p>
+  </div>
   <div class="lab" id="display">
     <div class="toolbar"><span class="tag">Trace 04 &nbsp; / &nbsp; Output to pixels</span><div class="controls"></div></div>
     <div class="grid flow"></div>
     <div class="explain" aria-live="polite"><div><span class="tag"></span><h3></h3><p></p></div><div class="code"></div></div>
   </div>
-  <details><summary>Is a device driver hardware or software?</summary>
-    <p>A <strong>device driver</strong> is software, often split between user space and the operating system kernel. It sets up buffers, sends commands and handles completion. A device can transfer blocks of data using direct memory access (DMA) and signal completion with an interrupt.</p>
-    <p>A <strong>device register</strong> is a control or status location exposed by hardware. A driver may write to it to notify the device about queued commands. That’s different from the CPU’s general-purpose x10 register. And an electrical driver circuit that boosts a signal is another use of the word “driver”.</p>
+  <div class="note"><strong>Try a two-digit result.</strong> Set the inputs to 7 and 4, then select Text. The number 11 fits in one byte. Writing “11” takes two digit characters, each with the code for “1”. Writing the same value in words, “eleven”, takes six letters. The underlying quantity is unchanged.</div>
+  <details><summary>What does a driver actually do when it sends a command?</summary>
+    <p>Imagine handing a print job to a printer. Your application describes a page. It shouldn’t need to know how every printer organises its commands. The driver and the operating system organise the data into temporary areas of memory called <strong>buffers</strong> and tell the device where to find the work.</p>
+    <p>A device may expose a <strong>device register</strong>, a location used to control the device or read its status. A driver might write to such a register to announce a new command. Compare that with <code>x10</code>, which is a general-purpose register inside the CPU. Both hold bits, but they belong to different parts of the computer and serve different purposes.</p>
+    <p>With <strong>direct memory access (DMA)</strong>, hardware can move a block of data to or from memory without making the CPU copy every byte itself. When a task finishes, a device may send an <strong>interrupt</strong>, a signal asking the processor to attend to an event. The details differ between devices, but the principle is the same: the program requests a service and the driver handles device-specific communication.</p>
   </details>
 </section>
 <section id="compare">
   <div class="chapter-head"><span class="number">06</span><div>
-    <h2>Would a GPU be faster?</h2>
-    <p>Ask two questions: <strong>How many jobs can run independently?</strong> And <strong>where is the data?</strong> Try the same work on two simplified processors. Each lit block is a busy lane.</p>
+    <h2>Would a graphics processor be faster?</h2>
+    <p>We used the central processing unit (CPU) to calculate a total and a graphics processing unit (GPU) to help draw it. A GPU can also do numerical work. Why not give it the addition in the first place?</p>
   </div></div>
+  <div class="reading">
+    <p>Imagine one cashier with a customer already at the counter. Opening 32 more counters will not make that customer’s payment finish sooner. But if a coach arrives with 64 passengers, several open counters can reduce the time until the last person is served.</p>
+    <p><strong>Latency</strong> is the time one job takes from request to answer. <strong>Throughput</strong> is the number of jobs completed in a given time. CPUs are often good at finishing a sequence of dependent decisions quickly. GPUs devote much of their hardware to doing similar work on many inputs at once. A GPU can deliver more answers per second without being faster at one isolated addition.</p>
+    <h3>Work out the first race before you play it</h3>
+    <p>In our model, a <strong>lane</strong> is a place where one calculation can run. A <strong>batch</strong> is the set of jobs the lanes handle together. A <strong>tick</strong> is an invented unit of time, not a real device clock cycle. We made the numbers small so you can check the model by hand.</p>
+    <ol class="walkthrough">
+      <li>The CPU completes four independent jobs per tick. For 64 jobs it needs <strong>64 ÷ 4 = 16 ticks</strong>.</li>
+      <li>The GPU first spends two ticks copying the inputs and one tick starting the work. It can handle 32 jobs together, so it needs two batches. Each batch takes two ticks. Copying the output back takes two more.</li>
+      <li>The GPU total is <strong>2 + 1 + 4 + 2 = 9 ticks</strong>. It wins even though one GPU batch takes longer than one CPU batch.</li>
+    </ol>
+    <p>Now try the two cases with 24 jobs. The calculation and the number of jobs are identical. Only the location of the data changes. Watch how long the lanes stay dark while data moves.</p>
+  </div>
   <div class="lab" id="race">
     <div class="toolbar"><span class="tag">Workload simulator</span><div class="controls"></div></div>
     <div class="race grid">
@@ -431,11 +549,12 @@ html:has(.paused){scroll-behavior:auto}
     <div class="tray">Illustration, not a benchmark. CPU: 1 tick per batch. GPU: 2 ticks per batch plus launch and any data transfers. A dependency chain can use only one lane.</div>
   </div>
   <div class="pair">
-    <div class="lab"><span class="tag blue">CPU · low latency</span><h3>One truck’s next move</h3><p>If a truck has to wait for a loader, that delay changes its next departure time. Each decision depends on the last. A CPU’s fast cores, caches and branch prediction suit this kind of control flow.</p></div>
-    <div class="lab"><span class="tag green">GPU · high throughput</span><h3>A million independent routes</h3><p>A graphics processing unit (GPU) runs many threads in groups. Applying the same formula to large arrays can keep its lanes busy. Different branches within a group or scattered memory accesses can waste that advantage.</p></div>
+    <div class="lab"><span class="tag blue">CPU · low latency</span><h3>One truck’s next move</h3><p>Three trucks share a single loader. The second cannot start until the first finishes, and the third must wait for the second. We need each finish time before we can calculate the next one. Adding more lanes does not remove this dependency.</p><p>A CPU core can handle changes of plan efficiently. It can even predict which path an upcoming decision will take and start preparing work. This is called <strong>branch prediction</strong>. A wrong prediction costs time because the speculative work must be discarded.</p></div>
+    <div class="lab"><span class="tag green">GPU · high throughput</span><h3>A million independent routes</h3><p>Now suppose every route has a known distance and speed. The travel time for one route does not depend on the answer for any other route. We can give each route to a separate <strong>thread</strong>, a sequence of instructions working on its own input.</p><p>A GPU runs threads in groups. If all the threads apply the same formula to nearby values in memory, the lanes can stay busy. If some routes require many extra decisions, other lanes in the group may have to wait.</p></div>
   </div>
-  <details><summary>How do I actually choose a processor in MATLAB?</summary>
-    <p>Normal numeric arrays usually run on the CPU. A program or library has to request GPU work; a GPU doesn’t automatically take over a slow loop. With Parallel Computing Toolbox and a supported GPU, try this example for many independent haul times:</p>
+  <details open><summary>How do I actually choose a processor in MATLAB?</summary>
+    <p>Start with a small example you can check without the computer. At 10 metres per second, travelling 50 metres takes 5 seconds. In MATLAB, <code>distance ./ speed</code> asks for division element by element. An array of distances therefore gives an array of travel times.</p>
+    <p>Ordinary numeric arrays usually run on the CPU. The GPU does not take over just because a loop is slow. The first three lines below work on the CPU. The remaining lines require Parallel Computing Toolbox and a supported GPU. The function <code>single</code> uses single-precision floating-point numbers, which take four bytes each and can represent fractional travel times.</p>
     <div class="code" style="margin-top:16px">distance = single(1:1000000);    % metres
 speed = single(10);              % metres per second
 tCPU = distance ./ speed;
@@ -443,16 +562,21 @@ tCPU = distance ./ speed;
 d = gpuArray(distance);          % copy to GPU
 tGPU = d ./ speed;               % GPU array operation
 t = gather(tGPU);                % bring seconds back
-assert(isequal(tCPU,t))</div>
-    <p>The CPU runs the host program. The GPU runtime and driver queue a small parallel program (a <strong>kernel</strong>) for the GPU. A single division per element may not repay the transfer cost. Keep intermediate arrays on the GPU across multiple operations when possible.</p>
-    <p>Check that the data and temporary arrays fit in device memory and that your operations and precision are supported. Compare <code>timeit</code> for CPU work with <code>gputimeit</code> for GPU work, then time the whole pipeline including transfers and waiting for completion. Choose the faster end-to-end path for your actual problem.</p>
+assert(all(abs(tCPU - t) &lt;= 2 .* eps(tCPU)))</div>
+    <p>Read <code>1:1000000</code> as the list of distances from one metre to one million metres. <code>gpuArray</code> places the array on the GPU. When MATLAB sees that input, it can launch a small parallel program called a <strong>kernel</strong> for the division. <code>gather</code> waits for the results and brings them back to the CPU.</p>
+    <p>The last line checks every answer. Floating-point numbers have limited precision, so two devices may round a result slightly differently. <code>eps(tCPU)</code> gives the spacing to the next larger representable value at each positive reference time. We allow two such spacings here. <code>assert</code> stops with an error if any difference is larger. A real engineering calculation needs a tolerance justified by its accuracy requirements.</p>
+    <p>Finally, measure the whole job. <code>timeit</code> can time a CPU function and <code>gputimeit</code> can time GPU work. A GPU-only measurement with data already on the card answers a different question from a measurement that includes <code>gpuArray</code> and <code>gather</code>. If you only divide once, transfers may dominate. If you perform a long series of operations, keeping intermediate results on the GPU may make the transfer worthwhile.</p>
   </details>
 </section>
 <section id="quiz">
   <div class="chapter-head"><span class="number">07</span><div>
-    <h2>Can you trace it back?</h2><p>Siddharth, test your mental model. Each answer comes with an explanation.</p>
+    <h2>Can you trace it back?</h2><p>Siddharth, imagine tomorrow’s counts are seven and four. Before answering the questions, explain out loud how a program built yesterday can display 11 today without changing a single bit of its ADD instruction.</p>
   </div></div>
-  <div class="lab quiz">
+  <details><summary>Compare your explanation with the complete journey</summary>
+    <p>The compiler chose a register addition. The assembler encoded the register names and operation. The linker connected the function to its caller, and the loader made the program available to run. None of those steps needed tomorrow’s counts.</p>
+    <p>When the caller supplies 7 and 4, the decoder still selects the same registers. The adder now receives different voltages on its input wires, so its gates produce a different sum. The destination register captures <code>01011</code>, or eleven. Only when the program asks for output does software turn that value into two “1” characters and arrange for their pixels to appear on the screen.</p>
+  </details>
+  <div class="lab quiz" style="margin-top:20px">
     <div class="row" style="justify-content:space-between"><span class="tag" id="questionNo"></span><span class="tag gray" id="score"></span></div>
     <h3 id="question"></h3><div class="choices"></div><p id="feedback" aria-live="polite"></p>
     <button class="primary" id="nextQuestion" hidden></button>
@@ -555,7 +679,7 @@ addEventListener("scroll",highlight,{passive:true});
 addEventListener("resize",highlight);
 highlight();
 
-function player(root, count, paint, delay=4400) {
+function player(root, count, paint, delay=15000) {
   let step=0, running=true, visible=false, timer;
   const box=$(".controls",root);
   box.innerHTML=`<span class="counter"></span><button class="square prev" aria-label="Previous step">${icon("arrow")}</button>
@@ -568,7 +692,7 @@ function player(root, count, paint, delay=4400) {
     const last=step===count()-1;
     toggle.innerHTML=playing?icon("pause")+"Pause":last?icon("replay")+"Replay":icon("play")+"Play";
     $(".counter",box).textContent=`${step+1} / ${count()}`;
-    if(playing&&visible)timer=setTimeout(()=>go(step+1,true),delay);
+    if(playing&&visible)timer=setTimeout(()=>go(step+1,true),typeof delay==="function"?delay(step):delay);
   }
   function go(index,play=false) {
     step=(index+count())%count();
@@ -596,49 +720,63 @@ function trace(id, steps) {
   const root=$(id);
   $(".flow",root).innerHTML=steps.map(([symbol,name])=>`<button class="node"><span class="symbol">${icon(symbol)}</span>${name}</button>`).join("");
   const nodes=all(".node",root);
+  // The same text and examples are available without waiting for the animation.
+  const transcript=document.createElement("details");
+  transcript.className="trace-copy";
+  transcript.innerHTML=`<summary>Read all six steps together · ${id==="#build"?"building the program":"drawing the answer"}</summary>`+
+    steps.map(([,name,title,description],i)=>`<h3>${i+1}. ${name} · ${title}</h3><p>${description}</p><div class="code"></div>`).join("");
+  root.after(transcript);
+  const exampleAt=i=>typeof steps[i][4]==="function"?steps[i][4]():steps[i][4];
+  function refreshExamples(){
+    all(".code",transcript).forEach((el,n)=>el.innerHTML=exampleAt(n));
+  }
+  refreshExamples();
   const control=player(root,()=>steps.length,i=>{
     nodes.forEach((el,n)=>{
       el.setAttribute("aria-pressed",n===i);
       el.classList.toggle("past",n<i);
     });
-    const [,,title,description,example]=steps[i];
+    const [,,title,description]=steps[i];
     $(".explain .tag",root).textContent=`Step 0${i+1}`;
     $(".explain h3",root).textContent=title;
     $(".explain p",root).innerHTML=description;
-    $(".code",root).innerHTML=typeof example==="function"?example():example;
-  },6000);
+    $(".code",root).innerHTML=exampleAt(i);
+  },i=>Math.max(12000,4000+steps[i][3].split(/\s+/).length*350));
   nodes.forEach((el,i)=>el.onclick=()=>control.go(i));
-  return control;
+  return {refresh(){control.refresh();refreshExamples()}};
 }
 trace("#build",[
-  ["code","Source","Give the operation a name.",
-    "This function receives two non-negative whole numbers and returns their sum. A caller supplies 5 and 3. The source describes the result we want, not which wires should switch.",
+  ["code","Source","Describe a reusable calculation.",
+    "Read the first line as “total takes two unsigned whole numbers and gives back another unsigned whole number”. The braces enclose the work. Our function asks for an addition, but it says nothing about where to store the numbers or which circuit should add them.",
     `<span class="violet">unsigned</span> total(unsigned a, unsigned b) {\n  <em>return a + b;</em>\n}`],
   ["compiler","Compiler","Turn meaning into operations.",
-    "The compiler checks the grammar and types, builds an internal representation, then simplifies it. Here the important operation is a 32-bit integer addition.",
+    "A <strong>compiler</strong> checks how the source is written and what kinds of values it uses. It can rewrite the calculation in a simpler internal notation. In this sketch, <code>i32</code> means a 32-bit integer. The names starting with % are temporary labels, not physical registers.",
     `<span class="tag gray">Simplified intermediate form</span>\n%sum = <em>add</em> i32 %a, %b\nreturn %sum`],
   ["asm","Assembly","Choose a processor instruction.",
-    "The compiler picks RISC-V ADD. Assembly is human-readable shorthand: destination first, then the two sources. The separate ret instruction sends control back to the caller.",
+    "<strong>Assembly language</strong> gives machine instructions readable names. Read <code>add</code> as “put the sum in the first register listed, using the next two as inputs”. Here <code>x10</code> appears twice because it holds the first input and will later receive the result. The shorthand <code>ret</code> means return to the caller.",
     `total:\n  <em>add</em> <span class="violet">x10</span>, x10, <span class="amber">x11</span>\n  ret`],
   ["binary","Assembler","Encode the instructions.",
-    "The assembler packs operation codes and register numbers into bits in an object file. Some compilers do this internally without saving assembly text. Here are the bits for ADD alone.",
-    `0000000 <span class="amber">01011</span> 01010 000\n<span class="violet">01010</span> <em>0110011</em>\n<span class="tag gray">Same word · 0x00B50533</span>`],
+    "An <strong>assembler</strong> looks up how to encode the operation and register names. It puts those bits in an <strong>object file</strong>, a piece of the program that may still need connections to other pieces. Some compilers do this internally. We have separated the stages so you can see what changes.",
+    `0000000 <span class="amber">01011</span> 01010 000\n<span class="violet">01010</span> <em>0110011</em>\n<span class="tag gray">One ADD instruction · 32 bits</span>`],
   ["link","Linker","Connect the pieces.",
-    "The linker combines object files, connects a call in one file to the function in another and fixes addresses. It builds an executable that an operating system can load.",
+    "Suppose the program that asks for the truck counts and the function that adds them live in different files. The <strong>linker</strong> matches the request for <code>total</code> to its definition, adjusts addresses and combines object files (shown with the <code>.o</code> ending) into an executable program.",
     `main.o  +  total.o  +  libraries\n            ↓\n<em>executable program</em>`],
   ["memory","Loader","Make the program runnable.",
-    "The operating system maps program code and data into a process’s address space. When a CPU runs the caller, it sets up the arguments and calls total. Now we can follow ADD.",
-    `x10 ← <em>5</em>     x11 ← <span class="amber">3</span>\nPC  → 0x1000\n<span class="tag gray">Example address of ADD</span>`]
+    "When you start the program, the operating system’s <strong>loader</strong> sets up a running instance, called a process. It gives the program a view of memory where each instruction has an address. Later, the caller supplies the counts in registers and directs the CPU to <code>total</code>. Only now are we ready to add.",
+    `x10 ← <em>5</em>     x11 ← <span class="amber">3</span>\n<span class="tag gray">Next instruction in total</span>\nadd x10, x10, x11`]
 ]);
 
 const fields=[
-  ["funct7","0000000","green","Operation variant","For this group of register instructions, 0000000 with funct3 = 000 selects ADD. Changing funct7 to 0100000 here would select SUB."],
-  ["rs2","01011","amber","Second source","01011 is 8 + 2 + 1 = 11. The register file must supply the value in x11, our input b."],
-  ["rs1","01010","blue","First source","01010 is 8 + 2 = 10. Read the old value in x10, our input a."],
-  ["funct3","000","green","Operation family","For opcode 0110011, these three bits narrow the operation to a group that includes addition and subtraction. Check funct7 to distinguish them."],
-  ["rd","01010","violet","Destination","Write the result to x10. This five-bit address can name one of 32 registers. It does not encode the sum."],
-  ["opcode","0110011","green","Instruction class","These seven bits tell the decoder to expect an integer register-to-register operation. The two function fields tell it which operation to perform."]
+  ["funct7","0000000","green","Seven-bit function","With the other fields fixed, 0000000 here selects addition. Changing this field to 0100000 would select the subtract instruction (SUB). Both instructions would still read and write exactly the same registers."],
+  ["rs2","01011","amber","Source register 2","The ones in 01011 stand for 8 + 2 + 1 = 11. That selects register x11, which the caller filled with the second input. In the initial example x11 holds 3, not 11."],
+  ["rs1","01010","blue","Source register 1","The pattern 01010 means 8 + 2 = 10. Read the value currently in x10. For the morning shift this gives us 5. The instruction would read whatever the caller had placed there."],
+  ["funct3","000","green","Three-bit function","The operation code told us to use registers. Within that class, 000 narrows the choice to a group that includes addition and subtraction. Select the seven-bit field at the left to see what distinguishes them."],
+  ["rd","01010","violet","Destination register","After the calculation, write the result into x10. The same five bits also appear in the first source field, so the new value replaces the first input. They do not tell us what the sum will be."],
+  ["opcode","0110011","green","Operation code","The decimal number 51 underneath is another way to write these seven bits. It is not a truck count. In this rulebook the pattern selects an integer operation on registers. The two function fields tell us which operation."]
 ];
+const word=fields.map(([,value])=>value).join("");
+$("#hexGroups").innerHTML=word.match(/.{4}/g).map(group=>
+  `<span>${group}<b>${parseInt(group,2).toString(16).toUpperCase()}</b></span>`).join("");
 $("#fields").innerHTML=fields.map(([key,value,color])=>`<button class="field" style="--n:${value.length};--c:var(--${color})"><span>${key}</span><b>${value}</b><span>${parseInt(value,2)}</span></button>`).join("");
 const fieldButtons=all(".field");
 function selectField(i){
@@ -658,11 +796,11 @@ $("#cpuStages").innerHTML=cpuSteps.map(label=>`<button>${label}</button>`).join(
 const cpu=player($("#cpu"),()=>5,i=>{
   const titles=["Find the next instruction.","Choose the circuit.","Read two registers.","Compute the sum.","Capture the result."];
   const descriptions=[
-    "The program counter (PC) holds an address. The instruction cache, or I-cache, supplies the bits stored there. We assume a cache hit.",
-    "The decoder recognises the opcode and function fields. It sets control signals for integer addition and selects the two register addresses.",
-    `The register file supplies x10 = ${a} and x11 = ${b}. Both values travel to the arithmetic logic unit (ALU). The instruction bits themselves have not changed.`,
-    `The ALU selects its adder. Its output settles at ${a+b}. Notice that x10 still holds ${a}: calculating the result and saving it are different actions.`,
-    `A write-enable signal lets x10 capture ${a+b}. Register x11 is unchanged. The next instruction can use the new value.`
+    "The program counter points to address 0x1000. The instruction cache already has a copy of the four bytes we need, so it supplies 0x00B50533. We have fetched a rule, not the numbers to add.",
+    "The decoder examines the operation code and function fields. Their pattern activates the controls for integer addition. The remaining fields tell the processor to read x10 and x11 and eventually write to x10.",
+    `The collection of registers is called the register file. Its two read paths supply ${a} from x10 and ${b} from x11. Reading a register does not empty it. Both values are still there as their signals travel to the arithmetic unit.`,
+    `The adder’s output settles at ${a+b}. Look at x10: it still holds the input ${a}. ${b===0?"Because the second input is zero, the old and new values happen to be equal.":"The sum exists at the output of a circuit but has not yet replaced the old input."} Select Write back to see the final step.`,
+    `A control signal enables writing to x10. The register captures ${a+b}, while x11 keeps ${b}. The next instruction can use the result even if the adder starts working on something else.`
   ];
   $("#cpuStep").textContent=`0${i+1} / ${cpuSteps[i]}`;
   $("#cpuTitle").textContent=titles[i];
@@ -676,6 +814,7 @@ const cpu=player($("#cpu"),()=>5,i=>{
   $("#bitsB").textContent=bits(b,5);
   $("#calc").textContent=i<3?"—":`${a} + ${b} = ${a+b}`;
   $("#calcBits").textContent=i<3?"":bits(a+b,5);
+  $("#registerSummary").innerHTML=`<strong>Check your inputs:</strong> Before ADD, x10 holds ${a} and x11 holds ${b}. After write-back, x10 should hold <code>${bits(a+b,5)}</code> (${a+b} in decimal), and x11 should still hold ${b}. Notice that the instruction in the cache always reads <code>0x00B50533</code>.`;
   all("#cpuStages button").forEach((btn,n)=>btn.setAttribute("aria-pressed",i===n));
 });
 all("#cpuStages button").forEach((btn,n)=>btn.onclick=()=>cpu.go(n));
@@ -708,7 +847,8 @@ const adder=player($("#adder"),()=>4,i=>{
   $("#addLabel").textContent=`Trace 03 · ${a} + ${b} in binary`;
   $("#place").textContent=`Bit ${i} · place value ${2**i}`;
   $("#addition").textContent=`${inputA} + ${inputB} + ${carryIn(i)} = ${total}`;
-  $("#carry").textContent=`Add both bits and the incoming carry. Write ${total%2} here. ${total>=2?`Carry 1 into the ${2**(i+1)}s column.`:"Pass 0 to the next column."}`;
+  const nextPlace=["twos","fours","eights","sixteens"][i];
+  $("#carry").textContent=`Add both bits and the incoming carry. Write ${total%2} here. ${total>=2?`Carry 1 into the ${nextPlace} column. That one represents ${2**(i+1)} in the total.`:`No pair remains, so the ${nextPlace} column receives a carry of 0.`}`;
   placeButtons.forEach(btn=>{
     const active=+btn.dataset.column===i;
     btn.classList.toggle("hot",active);
@@ -719,7 +859,15 @@ const adder=player($("#adder"),()=>4,i=>{
   bRow(i,n=>n===4?"":(b>>n)&1);
   sumRow(i,n=>n<=i||i===3?((a+b)>>n)&1:"·");
   $("#result").textContent=i===3?`${bits(a+b,5)}₂ = ${a+b} decimal`:`Next carry ← ${total>>1}`;
-},3300);
+  const c=carryIn(i),partial=inputA^inputB;
+  $("#gateSteps").textContent=[
+    `Place ${2**i}:  A = ${inputA},  B = ${inputB},  C = ${c}`,
+    `Partial sum: ${inputA} XOR ${inputB} = ${partial}`,
+    `Sum bit:     ${partial} XOR ${c} = ${partial^c}`,
+    `Carry out:   (${inputA} AND ${inputB}) OR (${partial} AND ${c})`,
+    `           = ${inputA&inputB} OR ${partial&c} = ${total>>1}`
+  ].join("\n");
+},8500);
 placeButtons.forEach(btn=>btn.onclick=()=>adder.go(+btn.dataset.column));
 function invert(high) {
   all(".switcher button").forEach((el,i)=>el.setAttribute("aria-pressed",i===high));
@@ -745,43 +893,49 @@ invert(0);
 
 const display=trace("#display",[
   ["code","Application","Ask to show a number.",
-    "Our addition returned a number, not a picture. The program requests text output. Here’s how you might ask to see the same sum in MATLAB.",
+    "The first line calculates a number. Its semicolon suppresses automatic display in MATLAB. The second line explicitly asks to display the value. If we left that line out, the calculation would still have happened.",
     ()=>`total = ${a} + ${b};\n<em>disp(total)</em>`],
   ["binary","Text","Format the value.",
-    "Formatting turns the number into a sequence of digit characters. A font provides the shapes for those characters. The value and the text representing it are encoded differently.",
+    "The formatting routine chooses the decimal digits needed to write the number. Compare the one-byte numerical example with the ASCII code for each written digit. If the number has two digits, the bottom line contains two groups of eight bits.",
     ()=>`Number: ${bits(a+b,8)}\nText: <em>“${a+b}”</em>\nASCII: ${String(a+b).split("").map(c=>bits(c.charCodeAt(0),8)).join(" ")}`],
   ["compiler","Graphics","Lay out the window.",
-    "A graphics library positions the shapes and can rasterise them into pixels or request GPU drawing. The window system combines the window with the rest of the desktop.",
+    "A graphics library locates the shapes in a font and positions them on a line of text. Turning the outline of each character into a grid of coloured pixels is called rasterisation. Depending on the application, the CPU or GPU can do this work.",
     ()=>`Text → glyph shapes → pixels\nWindow surface: <em>${a+b}</em>`],
   ["link","Driver","Submit device commands.",
-    "Graphics drivers turn requests into commands the particular graphics device understands. The operating system manages access and schedules work. None of this was needed by ADD.",
+    "The application can request a drawing operation without knowing the details of this graphics card. The driver prepares device-specific commands. The operating system helps schedule those commands alongside requests from other windows.",
     "Drawing commands\n          ↓\n<em>Device command queue</em>"],
   ["chip","GPU","Prepare a frame.",
-    "In this example, the GPU blends window surfaces into a frame buffer, a region of memory containing pixel values. Other systems can compose some layers directly in the display controller.",
+    "A frame is a complete picture of the desktop at one instant. Here the GPU combines your window with the background and other windows. It writes the pixel values into an area of memory called a frame buffer. Some systems combine layers in the display controller instead.",
     "Window + desktop\n          ↓\n<em>Frame buffer</em>"],
   ["screen","Display","Light up the pixels.",
-    "The display controller reads the frame and sends timed pixel data to the screen. Panel electronics change the pixels so you see the digits. The display does not execute ADD.",
+    "The display controller reads the prepared image and sends pixel values to the panel in the right order and at the right time. The panel changes the light you see. It could show the same digits in a photograph without ever knowing they represented a calculation.",
     ()=>`<span class="tag gray">Command window</span>\n<span style="font-size:36px;color:var(--lime)">&gt;&gt; ${a+b}</span>`]
 ]);
-all(".sliders input").forEach(input=>input.oninput=()=>{
+function updateInputs(){
   a=+$("#a").value;
   b=+$("#b").value;
-  input.nextElementSibling.value=input.value;
+  all(".sliders input").forEach(input=>input.nextElementSibling.value=input.value);
   cpu.go(0);
   adder.go(0);
   display.refresh();
-});
+}
+all(".sliders input").forEach(input=>input.oninput=updateInputs);
+$("#restoreInputs").onclick=()=>{
+  $("#a").value=5;
+  $("#b").value=3;
+  updateInputs();
+};
 
 // A tick is a teaching unit. Derive both the display and the verdict from the same model.
 const workloads=[
   {label:"64 independent jobs",jobs:64,copy:4,
-    why:"There are enough independent jobs to fill two batches of 32. The GPU finishes first even after paying for data movement."},
+    why:"The CPU needs 16 batches of four. The GPU needs only two batches of 32, costing four ticks of arithmetic. Five more ticks for launching and copying bring its total to nine."},
   {label:"8 linked decisions",jobs:8,copy:2,linked:true,
-    why:"Each decision needs the previous result. Only one lane can work at a time, so the CPU’s faster single lane wins."},
+    why:"The next decision cannot start until the last one finishes. Only one lane can work, so the CPU takes eight ticks. The GPU takes 16 ticks of arithmetic plus three for launch and transfers."},
   {label:"24 jobs · copy data",jobs:24,copy:4,
-    why:"The GPU can finish the arithmetic in one batch, but moving the data and starting the kernel costs more than the time saved. Try keeping these same inputs on the GPU."},
+    why:"The CPU finishes in six ticks. The GPU needs two ticks to copy in, one to launch, two to calculate and two to copy out. Seven ticks is slower despite the short calculation. Now keep the data on the GPU."},
   {label:"24 jobs · already on GPU",jobs:24,copy:0,
-    why:"The inputs and next operation are already on the GPU. Avoiding a round trip changes the winner. This model even gives the CPU free access to the same inputs."}
+    why:"The inputs are already on the GPU and the next calculation will use the result there. Remove both copies and the seven ticks become three. We have even given the CPU free access to the same inputs, so its time remains six ticks."}
 ];
 let workload=workloads[0];
 $("#scenarios").innerHTML=workloads.map(w=>`<button class="option">${w.label}</button>`).join("");
@@ -820,25 +974,25 @@ all("#scenarios button").forEach((btn,i)=>btn.onclick=()=>{
 const questions=[
   ["The compiler selected ADD. What encodes that assembly instruction into bits?",
     ["The display driver","The assembler","The program counter"],1,
-    "An assembler, sometimes built into the compiler, encodes instructions using the target processor’s rulebook."],
+    "The compiler chose what the program should do. The assembler looks up the bit pattern for that operation and inserts the register numbers. Both jobs can happen inside one tool, even if you never see an assembly file."],
   ["The inputs change from 5 and 3 to 7 and 4. What happens to the ADD instruction?",
     ["It stays the same because the register numbers stay the same.","It now contains the binary values 0111 and 0100.","It has to be recompiled."],0,
-    "Register-to-register ADD names storage locations. The data inside those locations can change each time the function runs."],
+    "Think of the numbered lockers. The instruction still says “read lockers 10 and 11”. Tomorrow’s caller puts different numbers inside them. The bits naming the lockers stay the same."],
   ["Before add x10, x10, x11, the two registers contain 7 and 4. What is stored after write-back?",
     ["x10 = 7 and x11 = 11","x10 = 11 and x11 = 11","x10 = 11 and x11 = 4"],2,
-    "Only the destination changes. The leftmost register in this assembly syntax is the destination."],
+    "Read the two sources first: the old 7 from x10 and 4 from x11. The sum is 11. Only the leftmost register is the destination, so writing 11 into x10 leaves the 4 in x11 untouched."],
   ["A column receives 1, 1 and a carry-in of 1. What are its outputs?",
     ["Sum 1, carry 1","Sum 0, carry 1","Sum 1, carry 0"],0,
-    "Three is binary 11. Keep the low bit in this column and pass the other 1 to the next column."],
+    "The three inputs add to three, which is binary 11. Two of those units make one pair, so send a carry of 1 to the next place. One unit remains in this place, so the sum bit is also 1."],
   ["What happens when the CMOS inverter’s input goes high?",
     ["Both switches stay on.","The lower switch conducts and the output goes low.","The output has to wait for a device driver."],1,
-    "At a stable high input, the nMOS switch connects the output to ground and the pMOS switch is off."],
+    "At a stable high input, the lower nMOS switch conducts and the upper pMOS switch is off. Charge leaves the output through the path to ground. The next gate therefore reads a low voltage, or 0."],
   ["Which task needs a graphics driver in our example?",
     ["Adding two CPU register values","Decoding the instruction word","Submitting work to the graphics device"],2,
-    "Drivers manage communication with devices. The CPU does its own instruction decoding and arithmetic."],
+    "The decoder and adder are circuits inside the CPU. They can calculate 8 without a screen. A graphics driver enters this example when software asks the graphics device to help draw the answer."],
   ["Which is the best candidate for GPU acceleration?",
     ["A single decision about a truck that just arrived","The same formula applied to millions of independent values already on the GPU","A loop where every step waits for the last one"],1,
-    "Independent work keeps many lanes busy. Existing GPU data also avoids a transfer. Confirm with an end-to-end measurement."]
+    "Each route can be calculated without waiting for another answer, so many lanes can work together. The inputs are already on the GPU, which avoids an initial copy. For a real project, measure the time until the answer is available wherever you need it."]
 ];
 let currentQuestion=0,score=0;
 const next=$("#nextQuestion");
